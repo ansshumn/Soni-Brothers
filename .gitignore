@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+app/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+build/
+app/dist/
+
+# Environment files
+.env
+.env.local
+.env.production
+server/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp

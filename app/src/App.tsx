@@ -1,0 +1,240 @@
+import { useEffect, useState } from 'react';
+import { Sparkles } from 'lucide-react';
+import Header from './sections/Header';
+import AnnouncementBar from './sections/AnnouncementBar';
+import HeroSection from './sections/HeroSection';
+import StatementSection from './sections/StatementSection';
+import CategoryGrid from './sections/CategoryGrid';
+import NewArrivals from './sections/NewArrivals';
+import AtelierSection from './sections/AtelierSection';
+import CollectionGrid from './sections/CollectionGrid';
+import CustomizationSection from './sections/CustomizationSection';
+import CustomerStories from './sections/CustomerStories';
+import InstagramNewsletter from './sections/InstagramNewsletter';
+import Footer from './sections/Footer';
+import ShopPage from './sections/ShopPage';
+import GiftingSection from './sections/GiftingSection';
+import CorporateInquiryModal from './modules/gifting/components/CorporateInquiryModal';
+import ProductDetail from './sections/ProductDetail';
+import CartDrawer from './sections/CartDrawer';
+import WishlistDrawer from './sections/WishlistDrawer';
+import CustomizationPage from './sections/CustomizationPage';
+import { CartProvider, useCart } from './context/CartContext';
+import { WishlistProvider, useWishlist } from './context/WishlistContext';
+import { AuthProvider } from './context/AuthContext';
+import AdminLayout from './admin/AdminLayout';
+
+function AppContent() {
+  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'corporate' | 'customization' | 'gifting'>('home');
+  const [previousPage, setPreviousPage] = useState<'home' | 'shop'>('home');
+  const [isCorporateModalOpen, setIsCorporateModalOpen] = useState(false);
+  const [targetSection, setTargetSection] = useState<string | undefined>(undefined);
+  const [customCategory, setCustomCategory] = useState<string | undefined>(undefined);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+  const [shopFilter, setShopFilter] = useState<{ category?: string; subcategory?: string; search?: string; priceRange?: [number, number]; gender?: string } | null>(null);
+  const { cartItems } = useCart();
+  const { wishlistItems } = useWishlist();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    
+    // Handle custom events from modules
+    const handleNavToCorporate = () => setCurrentPage('corporate');
+    const handleOpenInquiry = () => setIsCorporateModalOpen(true);
+    const handleOpenCart = () => setIsCartOpen(true);
+
+    window.addEventListener('nav-to-corporate', handleNavToCorporate);
+    window.addEventListener('open-corporate-inquiry', handleOpenInquiry);
+    window.addEventListener('open-cart', handleOpenCart);
+
+    return () => {
+      window.removeEventListener('nav-to-corporate', handleNavToCorporate);
+      window.removeEventListener('open-corporate-inquiry', handleOpenInquiry);
+      window.removeEventListener('open-cart', handleOpenCart);
+    };
+  }, [currentPage]);
+
+  const handleProductClick = (product: any) => {
+    setPreviousPage(currentPage === 'home' || currentPage === 'shop' ? currentPage : 'shop');
+    setSelectedProduct(product);
+    setCurrentPage('product');
+  };
+
+  const handleShopClick = (category?: string, subcategory?: string, priceRange?: [number, number], gender?: string, search?: string) => {
+    if (category || subcategory || priceRange || gender || search) {
+      setShopFilter({ category, subcategory, priceRange, gender, search });
+    } else {
+      setShopFilter(null);
+    }
+    setCurrentPage('shop');
+  };
+
+  const handleHomeClick = () => {
+    setCurrentPage('home');
+  };
+
+
+  return (
+    <div className="relative min-h-screen bg-cream">
+      {/* Announcement Bar */}
+      {currentPage !== 'customization' && <AnnouncementBar />}
+
+      {/* Header */}
+      {currentPage !== 'customization' && (
+        <Header
+          onHomeClick={handleHomeClick}
+          onShopClick={handleShopClick}
+          onGiftingClick={() => setCurrentPage('gifting')}
+          onCorporateClick={() => setCurrentPage('corporate')}
+          onCustomizationClick={(section, category) => {
+            setTargetSection(section);
+            setCustomCategory(category);
+            setCurrentPage('customization');
+          }}
+          onCartClick={() => setIsCartOpen(true)}
+          onWishlistClick={() => setIsWishlistOpen(true)}
+          onSearch={(query) => handleShopClick(undefined, undefined, undefined, undefined, query)}
+          cartCount={cartItems.length}
+          wishlistCount={wishlistItems.length}
+        />
+      )}
+
+      {/* Main Content */}
+      <main>
+        {currentPage === 'home' && (
+          <>
+            <HeroSection onShopClick={handleShopClick} />
+            <StatementSection onShopClick={handleShopClick} />
+            <CategoryGrid onShopClick={handleShopClick} />
+            <NewArrivals
+              onProductClick={handleProductClick}
+              onShopClick={handleShopClick}
+            />
+            <AtelierSection />
+            <CollectionGrid
+              onProductClick={handleProductClick}
+              onShopClick={() => handleShopClick()}
+            />
+            <CustomizationSection onCustomizationClick={(category) => {
+              setCustomCategory(category);
+              setCurrentPage('customization');
+            }} />
+            <CustomerStories />
+            <InstagramNewsletter />
+          </>
+        )}
+
+        {currentPage === 'shop' && (
+          <ShopPage
+            onProductClick={handleProductClick}
+            onHomeClick={handleHomeClick}
+            initialFilter={shopFilter}
+          />
+        )}
+
+        {currentPage === 'product' && selectedProduct && (
+          <ProductDetail
+            product={selectedProduct}
+            onBack={() => setCurrentPage(previousPage)}
+          />
+        )}
+
+        {currentPage === 'customization' && (
+          <CustomizationPage 
+            onBack={() => {
+              setTargetSection(undefined);
+              setCustomCategory(undefined);
+              setCurrentPage('home');
+            }} 
+            initialSection={targetSection}
+            category={customCategory}
+          />
+        )}
+
+
+
+        {currentPage === 'gifting' && (
+          <GiftingSection 
+            onShopClick={handleShopClick} 
+            onInquiryClick={() => setIsCorporateModalOpen(true)} 
+          />
+        )}
+
+        {currentPage === 'corporate' && (
+          <div className="pt-40 pb-20 px-4 min-h-screen bg-cream flex flex-col items-center justify-center text-center">
+            <h1 className="font-serif text-6xl text-charcoal mb-6">Corporate <span className="text-gold italic">Gifting</span></h1>
+            <p className="text-warm-gray mb-16 max-w-2xl text-xl leading-relaxed">Elevate your corporate gifting experience with Soni Brothers. We provide bespoke jewellery gifting solutions for employees, partners, and events.</p>
+            <div className="grid md:grid-cols-3 gap-12 max-w-7xl w-full mb-16">
+              {[
+                { title: 'Bespoke Designs', desc: 'Custom jewellery pieces tailored to your brand identity.' },
+                { title: 'Luxury Packaging', desc: 'Exquisite signature boxes with personalized notes.' },
+                { title: 'Global Concierge', desc: 'Priority shipping and bulk distribution worldwide.' }
+              ].map(feature => (
+                <div key={feature.title} className="bg-white p-12 rounded-[2rem] border border-gold/10 shadow-2xl hover:translate-y-[-8px] transition-all duration-500 group">
+                  <div className="w-16 h-16 bg-gold/5 rounded-full flex items-center justify-center text-gold mx-auto mb-8 group-hover:scale-110 transition-transform">
+                    <Sparkles className="w-8 h-8" />
+                  </div>
+                  <h3 className="font-serif text-2xl mb-4">{feature.title}</h3>
+                  <p className="text-warm-gray leading-relaxed">{feature.desc}</p>
+                </div>
+              ))}
+            </div>
+            <button 
+              onClick={() => setIsCorporateModalOpen(true)}
+              className="bg-gold text-white px-16 py-5 rounded-full font-bold text-lg hover:bg-gold-dark transition-all shadow-2xl transform hover:scale-105 uppercase tracking-widest"
+            >
+              INQUIRE NOW
+            </button>
+          </div>
+        )}
+
+        <CorporateInquiryModal 
+          isOpen={isCorporateModalOpen} 
+          onClose={() => setIsCorporateModalOpen(false)} 
+        />
+      </main>
+
+      {/* Cart Drawer Overlay & Drawer */}
+      {(() => {
+        const { addToCart } = useCart();
+        (window as any).cartControls = { addToCart };
+        return null;
+      })()}
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        onProductClick={handleProductClick}
+        onShopClick={handleShopClick}
+      />
+
+      {/* Wishlist Drawer Overlay & Drawer */}
+      <WishlistDrawer
+        isOpen={isWishlistOpen}
+        onClose={() => setIsWishlistOpen(false)}
+        onProductClick={handleProductClick}
+        onShopClick={handleShopClick}
+      />
+
+      {/* Footer */}
+      <Footer />
+    </div>
+  );
+}
+
+function App() {
+  const isAdminPath = window.location.pathname.startsWith('/admin');
+
+  return (
+    <AuthProvider>
+      <CartProvider>
+        <WishlistProvider>
+          {isAdminPath ? <AdminLayout /> : <AppContent />}
+        </WishlistProvider>
+      </CartProvider>
+    </AuthProvider>
+  );
+}
+
+export default App;
