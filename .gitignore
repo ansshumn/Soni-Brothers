@@ -25,3 +25,12 @@ Thumbs.db
 # Editor
 .vscode/
 *.swp
+
+# Temp / build artifacts
+app/build_output.txt
+app/out.txt
+base.zip
+extracted_apk/
+live_data.txt
+scratch/
+tmp/
