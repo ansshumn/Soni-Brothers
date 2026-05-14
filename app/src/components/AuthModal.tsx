@@ -138,8 +138,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     {/* Left Pane (Branding) */}
                     <div className="hidden md:flex w-[40%] bg-[#FAF7F2] p-12 flex-col justify-between relative overflow-hidden shrink-0">
                         <div className="z-10">
-                            <div className="w-14 h-14 bg-gold/10 rounded-2xl flex items-center justify-center text-gold mb-12 rotate-3 border border-gold/10">
-                                <Sparkles className="w-7 h-7" />
+                            <div className="mb-12">
+                                <img 
+                                    src="/images/logo.png" 
+                                    alt="Soni Brothers Logo" 
+                                    className="h-20 w-auto object-contain"
+                                />
                             </div>
                             <h3 className="font-serif text-[40px] text-charcoal leading-tight mb-4 tracking-tight">
                                 Pure <br /><span className="text-gold italic font-medium">Elegance</span>

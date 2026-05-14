@@ -86,11 +86,63 @@ const createOrder = async (req, res) => {
         });
 
         const createdOrder = await order.save();
+
+        // Award GoldCoins
+        const User = require('../models/User');
+        const user = await User.findById(req.user._id);
+        if (user) {
+            const earnedCoins = Math.floor(Number(totalAmount) / 100);
+            user.goldCoins = (user.goldCoins || 0) + earnedCoins;
+            await user.save();
+        }
+
         res.status(201).json(createdOrder);
+
     } catch (error) {
         console.error('Order creation error:', error);
         res.status(500).json({ message: error.message });
     }
 };
 
-module.exports = { getOrders, updateOrderStatus, createOrder };
+// @desc    Get user's orders
+// @route   GET /api/orders/myorders
+// @access  Private
+const getMyOrders = async (req, res) => {
+    try {
+        const orders = await Order.find({ user: req.user._id })
+            .populate('items.product', 'name images')
+            .sort({ createdAt: -1 });
+        res.json(orders);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Track order by ID
+// @route   GET /api/orders/:id/track
+// @access  Public
+const trackOrder = async (req, res) => {
+    try {
+        const order = await Order.findById(req.params.id);
+        if (!order) {
+            return res.status(404).json({ message: 'Order not found' });
+        }
+        
+        // Mock tracking data based on order status
+        const statusMap = {
+            'pending': { status: 'Order Processed', updates: [{ date: order.createdAt, status: 'Order Placed' }] },
+            'processing': { status: 'Processing', updates: [{ date: order.createdAt, status: 'Being Prepared' }] },
+            'shipped': { status: 'In Transit', updates: [{ date: new Date(), status: 'Shipped' }, { date: order.createdAt, status: 'Processed' }] },
+            'delivered': { status: 'Delivered', updates: [{ date: new Date(), status: 'Delivered' }] }
+        };
+
+        const trackingData = statusMap[order.status] || { status: order.status, updates: [] };
+        res.json(trackingData);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+module.exports = { getOrders, updateOrderStatus, createOrder, getMyOrders, trackOrder };
+
+

@@ -34,15 +34,15 @@ export default function NewArrivals({ onProductClick, onShopClick }: NewArrivals
         } else {
           // Fallback to exactly what's in the reference if empty/fail
           setProducts([
-            { id: '1', name: 'Silver Idols', category: 'Silver', subcategory: 'Articles', image: '/images/new_arrival_left.jpg' },
-            { id: '2', name: 'Station Mangalsutra', category: 'Gold', subcategory: 'Mangalsutras', image: '/images/new_arrival_right.jpg' }
+            { id: '1', name: 'Silver Idols', category: 'Silver', subcategory: 'Articles', image: '/images/new_arrival_left.jpg', isNewArrival: true, price: 15000 },
+            { id: '2', name: 'Station Mangalsutra', category: 'Gold', subcategory: 'Mangalsutras', image: '/images/new_arrival_right.jpg', isNewArrival: true, price: 45000 }
           ]);
         }
       } catch (err) {
         console.error('Error fetching new arrivals:', err);
         setProducts([
-          { id: '1', name: 'Silver Idols', category: 'Silver', subcategory: 'Articles', image: '/images/new_arrival_left.jpg' },
-          { id: '2', name: 'Station Mangalsutra', category: 'Gold', subcategory: 'Mangalsutras', image: '/images/new_arrival_right.jpg' }
+          { id: '1', name: 'Silver Idols', category: 'Silver', subcategory: 'Articles', image: '/images/new_arrival_left.jpg', isNewArrival: true, price: 15000 },
+          { id: '2', name: 'Station Mangalsutra', category: 'Gold', subcategory: 'Mangalsutras', image: '/images/new_arrival_right.jpg', isNewArrival: true, price: 45000 }
         ]);
       } finally {
         setLoading(false);
@@ -126,10 +126,7 @@ export default function NewArrivals({ onProductClick, onShopClick }: NewArrivals
         <div 
           ref={titleRef} 
           className="mb-12 cursor-pointer group"
-          onClick={() => {
-            setSelectedComingSoon('New Arrivals');
-            setShowComingSoon(true);
-          }}
+          onClick={() => onShopClick?.()}
         >
           <div className="flex flex-row items-center gap-4 mb-3">
             <h2 className="text-4xl lg:text-5xl font-serif text-white tracking-wide m-0 drop-shadow-sm group-hover:text-gold-light transition-colors">
@@ -137,8 +134,8 @@ export default function NewArrivals({ onProductClick, onShopClick }: NewArrivals
             </h2>
             <div className="flex items-center gap-2 px-3 lg:px-4 py-1.5 lg:py-2 bg-white/25 backdrop-blur-md rounded-full shadow-sm mt-1 group-hover:bg-white/40 transition-colors">
                <Diamond className="w-3.5 h-3.5 text-white" />
-               <span className="text-[9px] lg:text-[11px] font-bold text-white uppercase tracking-[0.15em] whitespace-nowrap">
-                  100+ New Items
+               <span className="text-[9px] lg:text-[11px] font-bold text-white uppercase tracking-[0.2em] whitespace-nowrap">
+                  CURATED SELECTION
                </span>
             </div>
           </div>
@@ -154,10 +151,7 @@ export default function NewArrivals({ onProductClick, onShopClick }: NewArrivals
           {/* Left Card: Category Highlight */}
           <div className="bg-white rounded-[1.25rem] lg:rounded-[1.5rem] p-2 lg:p-3 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.15)] flex-shrink-0">
             <div 
-              onClick={() => {
-                setSelectedComingSoon(products[0]?.name || 'New Collection');
-                setShowComingSoon(true);
-              }}
+              onClick={() => onProductClick?.(products[0])}
               className="arrival-card group relative w-full aspect-[1.8/1] rounded-[0.75rem] lg:rounded-[1rem] overflow-hidden cursor-pointer"
             >
               <img 
@@ -169,8 +163,9 @@ export default function NewArrivals({ onProductClick, onShopClick }: NewArrivals
               {/* Vignette Shadow for text readability (subtle) */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent pointer-events-none opacity-80" />
               
-              {/* Static Text - Bottom Left */}
+              {/* Product Info - Bottom Left */}
               <div className="absolute bottom-5 left-5 lg:bottom-8 lg:left-8 z-20">
+                <p className="text-[9px] lg:text-[10px] text-white/80 uppercase tracking-widest mb-1">{products[0]?.category} · {products[0]?.subcategory}</p>
                 <h3 className="text-xl lg:text-[28px] font-serif text-white tracking-wide drop-shadow-md m-0 leading-none">
                   {products[0]?.name}
                 </h3>
@@ -188,10 +183,7 @@ export default function NewArrivals({ onProductClick, onShopClick }: NewArrivals
           {/* Right Card: Featured Product */}
           <div className="bg-white rounded-[1.25rem] lg:rounded-[1.5rem] p-2 lg:p-3 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.15)] flex-shrink-0">
             <div 
-              onClick={() => {
-                setSelectedComingSoon(products[1]?.name || products[0]?.name || 'Exclusive Pieces');
-                setShowComingSoon(true);
-              }}
+              onClick={() => onProductClick?.(products[1] || products[0])}
               className="arrival-card group relative w-full aspect-[1.8/1] rounded-[0.75rem] lg:rounded-[1rem] overflow-hidden cursor-pointer"
             >
               <img 
@@ -203,8 +195,9 @@ export default function NewArrivals({ onProductClick, onShopClick }: NewArrivals
               {/* Vignette Shadow */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent pointer-events-none opacity-80" />
               
-              {/* Static Text - Bottom Left */}
+              {/* Product Info - Bottom Left */}
               <div className="absolute bottom-5 left-5 lg:bottom-8 lg:left-8 z-20">
+                <p className="text-[9px] lg:text-[10px] text-white/80 uppercase tracking-widest mb-1">{(products[1] || products[0])?.category} · {(products[1] || products[0])?.subcategory}</p>
                 <h3 className="text-xl lg:text-[28px] font-serif text-white tracking-wide drop-shadow-md m-0 leading-none">
                   {products[1]?.name || products[0]?.name}
                 </h3>
@@ -221,58 +214,10 @@ export default function NewArrivals({ onProductClick, onShopClick }: NewArrivals
 
         </div>
       </div>
-
-      {/* Coming Soon Modal */}
-      {showComingSoon && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div 
-            className="absolute inset-0 bg-charcoal/40 backdrop-blur-md animate-in fade-in duration-300"
-            onClick={() => setShowComingSoon(false)}
-          />
-          <div className="relative bg-white rounded-3xl p-8 lg:p-12 max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-300 border border-gold/10 overflow-hidden text-center">
-            {/* Background flourish */}
-            <div className="absolute -top-24 -right-24 w-48 h-48 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-gold/5 rounded-full blur-3xl pointer-events-none" />
-            
-            <button 
-              onClick={() => setShowComingSoon(false)}
-              className="absolute top-4 right-4 p-2 text-warm-gray hover:text-charcoal hover:bg-light-gray/20 rounded-full transition-colors z-10"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="relative z-10 flex flex-col items-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-gold/20 to-gold/5 rounded-2xl flex items-center justify-center mb-6 shadow-sm border border-gold/20 transform -rotate-3">
-                <Sparkles className="w-8 h-8 text-gold drop-shadow-sm" />
-              </div>
-              
-              <span className="text-gold text-[10px] font-black uppercase tracking-[0.3em] mb-3">
-                Upcoming Collection
-              </span>
-              
-              <h3 className="text-3xl font-serif text-charcoal mb-4 leading-tight">
-                {selectedComingSoon}<br/>
-                <span className="italic text-warm-gray">Coming Soon</span>
-              </h3>
-              
-              <p className="text-warm-gray text-sm mb-8 leading-relaxed px-4">
-                Our master artisans are adding the final touches to these exquisite pieces. We are thrilled to unveil them to you shortly.
-              </p>
-
-              <button 
-                onClick={() => setShowComingSoon(false)}
-                className="group relative w-full overflow-hidden rounded-full bg-charcoal text-white font-bold text-xs tracking-widest py-4 transition-all hover:shadow-lg hover:shadow-charcoal/20"
-              >
-                <div className="absolute inset-0 bg-gold translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-                <span className="relative z-10 flex items-center justify-center gap-2">
-                  <Bell className="w-4 h-4" /> STAY TUNED
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
+
+
+
 

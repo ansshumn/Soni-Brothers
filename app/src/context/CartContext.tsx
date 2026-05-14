@@ -26,27 +26,68 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     const saved = localStorage.getItem('soni_cart');
-    return saved ? JSON.parse(saved) : [];
+    if (saved) {
+      // Rescue: If the saved data is dangerously large (e.g., > 2MB), 
+      // or if it's clearly corrupted with placeholder links, clear it.
+      if (saved.length > 2000000 || saved.includes('/images/placeholder.jpg')) {
+        console.warn('Cart data was too large or corrupted. Performing emergency reset.');
+        localStorage.removeItem('soni_cart');
+        return [];
+      }
+      return JSON.parse(saved);
+    }
+    return [];
   });
 
   useEffect(() => {
     try {
-      // Don't save huge base64 images to localStorage to prevent QuotaExceededError
-      const safeCartItems = cartItems.map(item => {
-        if (item.image && item.image.startsWith('data:image')) {
-          return { ...item, image: '/images/placeholder.jpg' };
-        }
-        return item;
-      });
-      localStorage.setItem('soni_cart', JSON.stringify(safeCartItems));
+      localStorage.setItem('soni_cart', JSON.stringify(cartItems));
     } catch (e) {
       console.warn('Failed to save cart to localStorage:', e);
     }
   }, [cartItems]);
 
-  const addToCart = useCallback((item: any) => {
-    // Strip heavy fields like 'images' array before adding to state
-    const { images, ...itemToStore } = item;
+  const resizeBase64Image = (base64Str: string, maxWidth = 200): Promise<string> => {
+    return new Promise((resolve) => {
+      if (!base64Str || !base64Str.startsWith('data:image')) {
+        resolve(base64Str);
+        return;
+      }
+
+      const img = new Image();
+      img.src = base64Str;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.7)); // 0.7 quality for small size
+      };
+      img.onerror = () => resolve(base64Str);
+    });
+  };
+
+  const addToCart = useCallback(async (item: any) => {
+    // Ensure we have a single image string to store in the cart
+    let mainImage = item.image || (item.images && item.images.length > 0 ? item.images[0] : '/images/placeholder.jpg');
+    
+    // If it's a huge base64 image, resize it on the fly to save memory/storage
+    if (mainImage.startsWith('data:image') && mainImage.length > 100000) {
+      mainImage = await resizeBase64Image(mainImage);
+    }
+
+    // Strip heavy fields like the full 'images' array to keep the cart state lean
+    const { images, ...rest } = item;
+    const itemToStore = { ...rest, image: mainImage };
     
     setCartItems(prev => {
       const existingItem = prev.find(i => i.id === itemToStore.id && i.metal === itemToStore.metal && i.size === itemToStore.size);

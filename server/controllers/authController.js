@@ -17,8 +17,11 @@ const registerUser = async (req, res) => {
     const user = await User.create({
         name,
         email,
-        password
+        password,
+        goldCoins: 100 // Welcome Bonus
     });
+
+
 
     if (user) {
         // Send welcome email (async, non-blocking)
@@ -29,8 +32,10 @@ const registerUser = async (req, res) => {
             name: user.name,
             email: user.email,
             role: user.role,
+            goldCoins: user.goldCoins,
             token: generateToken(user._id)
         });
+
     } else {
         res.status(400).json({ message: 'Invalid user data' });
     }
@@ -50,8 +55,10 @@ const loginUser = async (req, res) => {
             name: user.name,
             email: user.email,
             role: user.role,
+            goldCoins: user.goldCoins,
             token: generateToken(user._id)
         });
+
     } else {
         res.status(401).json({ message: 'Invalid email or password' });
     }
@@ -70,8 +77,10 @@ const getUserProfile = async (req, res) => {
             email: user.email,
             role: user.role,
             phone: user.phone,
-            addresses: user.addresses
+            addresses: user.addresses,
+            goldCoins: user.goldCoins
         });
+
     } else {
         res.status(404).json({ message: 'User not found' });
     }
@@ -157,8 +166,10 @@ const googleAuth = async (req, res) => {
                     email: user.email,
                     role: user.role,
                     avatar: user.avatar,
+                    goldCoins: user.goldCoins,
                     token
                 });
+
             });
         });
 
@@ -176,4 +187,40 @@ const googleAuth = async (req, res) => {
     }
 };
 
-module.exports = { registerUser, loginUser, getUserProfile, getCustomers, googleAuth };
+// @desc    Update user profile
+// @route   PUT /api/auth/profile
+// @access  Private
+const updateUserProfile = async (req, res) => {
+    const user = await User.findById(req.user._id);
+
+    if (user) {
+        user.name = req.body.name || user.name;
+        user.email = req.body.email || user.email;
+        user.phone = req.body.phone || user.phone;
+        if (req.body.addresses) {
+            user.addresses = req.body.addresses;
+        }
+        if (req.body.password) {
+            user.password = req.body.password;
+        }
+
+        const updatedUser = await user.save();
+
+        res.json({
+            _id: updatedUser._id,
+            name: updatedUser.name,
+            email: updatedUser.email,
+            role: updatedUser.role,
+            phone: updatedUser.phone,
+            addresses: updatedUser.addresses,
+            goldCoins: updatedUser.goldCoins,
+            token: generateToken(updatedUser._id),
+        });
+
+    } else {
+        res.status(404).json({ message: 'User not found' });
+    }
+};
+
+module.exports = { registerUser, loginUser, getUserProfile, getCustomers, googleAuth, updateUserProfile };
+

@@ -71,7 +71,8 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
         body: JSON.stringify({ 
           code: code.toUpperCase(), 
           cartTotal,
-          userId: user?.id
+          userId: (user as any)?._id
+
         })
       });
       const data = await res.json();
@@ -169,7 +170,14 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
                     onClick={() => { onProductClick(item); onClose(); }}
                     className="w-24 h-24 bg-ivory rounded-2xl overflow-hidden flex-shrink-0 shadow-sm transition-transform group-hover:scale-105 cursor-pointer"
                   >
-                    <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                    <img 
+                      src={item.image} 
+                      alt={item.name} 
+                      className="w-full h-full object-cover" 
+                      onError={(e) => {
+                        e.currentTarget.src = '/images/placeholder.jpg';
+                      }}
+                    />
                   </div>
                   <div className="flex-1 flex flex-col justify-between">
                     <div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Heart, Share2, Truck, ShieldCheck, RotateCcw, Plus, Minus } from 'lucide-react';
+import { ArrowLeft, Heart, Share2, Truck, ShieldCheck, RotateCcw, Plus, Minus, Sparkles } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 
@@ -38,8 +38,8 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
     }
   }, [availableSizes]);
 
-  const handleAddToCart = () => {
-    addToCart({
+  const handleAddToCart = async () => {
+    await addToCart({
       ...product,
       quantity,
       metal: selectedMetal,
@@ -109,7 +109,7 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                   <div className="flex text-gold text-sm">
                     {'★'.repeat(Math.floor(product.rating || 4.5))}
                   </div>
-                  <span className="text-warm-gray text-sm">({product.reviews || 0} reviews)</span>
+                  <span className="text-warm-gray text-sm">({product.isNewArrival ? 0 : (product.reviews || 0)} reviews)</span>
                 </div>
               </div>
               <div className="flex gap-2">
@@ -203,15 +203,26 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-4 mb-8">
-              <button
-                onClick={handleAddToCart}
-                className="flex-1 btn-primary py-4"
-              >
-                Add to Cart
-              </button>
-              <button className="flex-1 btn-outline py-4">
-                Buy Now
-              </button>
+              {product.isNewArrival ? (
+                <button
+                  disabled
+                  className="w-full py-4 bg-warm-gray/10 text-warm-gray rounded-full font-bold tracking-widest uppercase cursor-not-allowed border border-warm-gray/20"
+                >
+                  COMING SOON TO SHOP
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={handleAddToCart}
+                    className="flex-1 btn-primary py-4"
+                  >
+                    Add to Cart
+                  </button>
+                  <button className="flex-1 btn-outline py-4">
+                    Buy Now
+                  </button>
+                </>
+              )}
             </div>
 
             {/* Trust Badges */}
@@ -277,19 +288,27 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                 )}
                 {activeTab === 'reviews' && (
                   <div className="space-y-4">
-                    {[1, 2, 3].map((review) => (
-                      <div key={review} className="border-b border-light-gray pb-4">
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className="flex text-gold text-xs">
-                            {'★'.repeat(5)}
-                          </div>
-                          <span className="text-charcoal text-sm font-medium">Priya Sharma</span>
-                        </div>
-                        <p className="text-warm-gray text-sm">
-                          Absolutely beautiful piece! The craftsmanship is exceptional.
-                        </p>
+                    {product.isNewArrival ? (
+                      <div className="py-8 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                        <Sparkles className="w-8 h-8 text-gold/30 mx-auto mb-3" />
+                        <p className="font-serif text-charcoal italic">Launching Soon!</p>
+                        <p className="text-xs mt-1">Reviews will be available after the official drop.</p>
                       </div>
-                    ))}
+                    ) : (
+                      [1, 2, 3].map((review) => (
+                        <div key={review} className="border-b border-light-gray pb-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="flex text-gold text-xs">
+                              {'★'.repeat(5)}
+                            </div>
+                            <span className="text-charcoal text-sm font-medium">Priya Sharma</span>
+                          </div>
+                          <p className="text-warm-gray text-sm">
+                            Absolutely beautiful piece! The craftsmanship is exceptional.
+                          </p>
+                        </div>
+                      ))
+                    )}
                   </div>
                 )}
                 {activeTab === 'shipping' && (

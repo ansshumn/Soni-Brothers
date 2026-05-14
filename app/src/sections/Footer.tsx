@@ -52,16 +52,11 @@ export default function Footer() {
           <div className="footer-col lg:col-span-2">
             {/* Premium Footer Logo */}
             <div className="flex flex-col items-start mb-6 group cursor-pointer">
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="w-5 h-5 text-gold group-hover:rotate-12 transition-transform duration-500" />
-                <h3 className="font-serif text-2xl lg:text-3xl text-white tracking-widest uppercase">
-                  Soni Brothers
-                </h3>
-              </div>
-              <div className="text-[0.65rem] uppercase mt-1 pl-6 flex items-center gap-1.5 text-white/50">
-                <span>स्पर्श</span>
-                <span className="tracking-[0.3em]">of Gold</span>
-              </div>
+              <img 
+                src="/images/logo.png" 
+                alt="Soni Brothers Logo" 
+                className="h-16 lg:h-20 w-auto object-contain brightness-0 invert" 
+              />
             </div>
             <p className="text-white/60 text-sm mb-6 max-w-sm leading-relaxed">
               Modern heirlooms, crafted in India. We blend timeless tradition

@@ -32,7 +32,11 @@ export default function AdminLayout() {
             <div className="min-h-screen bg-[#111111] flex flex-col items-center justify-center p-4">
                 <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl border border-gold/20">
                     <div className="flex flex-col items-center mb-8">
-                        <span className="font-serif text-3xl tracking-widest text-gold font-bold mb-2">SONI BROS</span>
+                        <img 
+                            src="/images/logo.png" 
+                            alt="Soni Brothers Logo" 
+                            className="h-16 w-auto object-contain mb-4"
+                        />
                         <h2 className="text-warm-gray text-sm tracking-widest">ADMIN PORTAL</h2>
                     </div>
                     <form onSubmit={async (e) => {
@@ -114,7 +118,13 @@ export default function AdminLayout() {
             {/* Sidebar */}
             <aside className={`${isSidebarOpen ? 'w-64' : 'w-20'} bg-[#111111] text-[#E0D9CE] h-screen sticky top-0 flex-shrink-0 transition-all duration-300 hidden md:flex flex-col`}>
                 <div className="p-4 flex items-center justify-between border-b border-white/10 h-16">
-                    {isSidebarOpen && <span className="font-serif text-xl tracking-widest text-gold font-bold">SONI BROS</span>}
+                    {isSidebarOpen && (
+                        <img 
+                            src="/images/logo.png" 
+                            alt="Soni Brothers Logo" 
+                            className="h-10 w-auto object-contain brightness-0 invert" 
+                        />
+                    )}
                     <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-1 hover:bg-white/10 rounded">
                         <Menu className="w-5 h-5" />
                     </button>

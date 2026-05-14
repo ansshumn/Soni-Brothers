@@ -20,7 +20,9 @@ const userSchema = new mongoose.Schema({
     googleId: { type: String },
     addresses: [addressSchema],
     wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
+    goldCoins: { type: Number, default: 0 },
     createdAt: { type: Date, default: Date.now }
+
 });
 
 // Hash password before saving

@@ -19,13 +19,17 @@ import ProductDetail from './sections/ProductDetail';
 import CartDrawer from './sections/CartDrawer';
 import WishlistDrawer from './sections/WishlistDrawer';
 import CustomizationPage from './sections/CustomizationPage';
+import AccountPage from './sections/AccountPage';
 import { CartProvider, useCart } from './context/CartContext';
+
 import { WishlistProvider, useWishlist } from './context/WishlistContext';
 import { AuthProvider } from './context/AuthContext';
 import AdminLayout from './admin/AdminLayout';
 
 function AppContent() {
-  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'corporate' | 'customization' | 'gifting'>('home');
+  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'corporate' | 'customization' | 'gifting' | 'account'>('home');
+  const [accountTab, setAccountTab] = useState<'profile' | 'orders' | 'addresses' | 'track' | 'goldcoins'>('profile');
+
   const [previousPage, setPreviousPage] = useState<'home' | 'shop'>('home');
   const [isCorporateModalOpen, setIsCorporateModalOpen] = useState(false);
   const [targetSection, setTargetSection] = useState<string | undefined>(undefined);
@@ -33,7 +37,7 @@ function AppContent() {
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
-  const [shopFilter, setShopFilter] = useState<{ category?: string; subcategory?: string; search?: string; priceRange?: [number, number]; gender?: string } | null>(null);
+  const [shopFilter, setShopFilter] = useState<{ category?: string; subcategory?: string; search?: string; priceRange?: [number, number]; gender?: string; newArrivals?: boolean } | null>(null);
   const { cartItems } = useCart();
   const { wishlistItems } = useWishlist();
 
@@ -62,9 +66,9 @@ function AppContent() {
     setCurrentPage('product');
   };
 
-  const handleShopClick = (category?: string, subcategory?: string, priceRange?: [number, number], gender?: string, search?: string) => {
-    if (category || subcategory || priceRange || gender || search) {
-      setShopFilter({ category, subcategory, priceRange, gender, search });
+  const handleShopClick = (category?: string, subcategory?: string, priceRange?: [number, number], gender?: string, search?: string, newArrivals?: boolean) => {
+    if (category || subcategory || priceRange || gender || search || newArrivals) {
+      setShopFilter({ category, subcategory, priceRange, gender, search, newArrivals });
     } else {
       setShopFilter(null);
     }
@@ -98,7 +102,14 @@ function AppContent() {
           onSearch={(query) => handleShopClick(undefined, undefined, undefined, undefined, query)}
           cartCount={cartItems.length}
           wishlistCount={wishlistItems.length}
+          onAccountClick={(tab) => {
+            if (tab) setAccountTab(tab);
+            setCurrentPage('account');
+            window.scrollTo(0, 0);
+          }}
+
         />
+
       )}
 
       {/* Main Content */}
@@ -110,7 +121,7 @@ function AppContent() {
             <CategoryGrid onShopClick={handleShopClick} />
             <NewArrivals
               onProductClick={handleProductClick}
-              onShopClick={handleShopClick}
+              onShopClick={() => handleShopClick(undefined, undefined, undefined, undefined, undefined, true)}
             />
             <AtelierSection />
             <CollectionGrid
@@ -189,6 +200,15 @@ function AppContent() {
             </button>
           </div>
         )}
+
+        {currentPage === 'account' && (
+          <AccountPage 
+            onBack={() => setCurrentPage('home')} 
+            initialTab={accountTab}
+          />
+        )}
+
+
 
         <CorporateInquiryModal 
           isOpen={isCorporateModalOpen} 

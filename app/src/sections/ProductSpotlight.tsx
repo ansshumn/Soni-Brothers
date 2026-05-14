@@ -103,13 +103,22 @@ export default function ProductSpotlight({ onProductClick }: ProductSpotlightPro
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-3">
-                    <button
-                      onClick={handleAddToCart}
-                      className="px-8 py-3 bg-gold text-white rounded-full font-bold hover:bg-gold-dark transition-all flex items-center justify-center gap-2"
-                    >
-                      <ShoppingBag className="w-4 h-4" />
-                      Add to Bag
-                    </button>
+                    {product.isNewArrival ? (
+                      <button
+                        disabled
+                        className="px-8 py-3 bg-warm-gray/10 text-warm-gray rounded-full font-bold cursor-not-allowed border border-warm-gray/20"
+                      >
+                        COMING SOON
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleAddToCart}
+                        className="px-8 py-3 bg-gold text-white rounded-full font-bold hover:bg-gold-dark transition-all flex items-center justify-center gap-2"
+                      >
+                        <ShoppingBag className="w-4 h-4" />
+                        Add to Bag
+                      </button>
+                    )}
                     <button
                       onClick={() => onProductClick(product)}
                       className="px-8 py-3 border border-gold text-gold rounded-full font-bold hover:bg-gold hover:text-white transition-all flex items-center justify-center gap-2"

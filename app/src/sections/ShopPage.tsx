@@ -6,7 +6,7 @@ import { useCart } from '../context/CartContext';
 interface ShopPageProps {
   onProductClick: (product: any) => void;
   onHomeClick: () => void;
-  initialFilter?: { category?: string; subcategory?: string; priceRange?: [number, number]; gender?: string; search?: string } | null;
+  initialFilter?: { category?: string; subcategory?: string; priceRange?: [number, number]; gender?: string; search?: string; newArrivals?: boolean } | null;
 }
 
 const allProducts = [
@@ -278,6 +278,7 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
     subcategory: '' as string,
     collection: [] as string[],
     occasion: [] as string[],
+    newArrivals: false as boolean,
   });
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { addToCart } = useCart();
@@ -291,6 +292,7 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
         category: initialFilter.category ? [initialFilter.category] : (initialFilter.gender ? [initialFilter.gender] : []),
         subcategory: initialFilter.subcategory || '',
         priceRange: initialFilter.priceRange || prev.priceRange,
+        newArrivals: initialFilter.newArrivals || false,
       }));
       if (initialFilter.search) setSearchQuery(initialFilter.search);
       
@@ -362,6 +364,9 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
 
 
   const filteredProducts = products.filter(product => {
+    // New Arrivals Filter
+    if (activeFilters.newArrivals && !product.isNewArrival) return false;
+
     // Mysha Collection Filter
     const isMyshaSelected = activeFilters.collection.includes('Mysha collection');
     if (isMyshaSelected && product.badge !== 'Mysha') return false;
@@ -420,9 +425,9 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
     return 0;
   });
 
-  const handleAddToCart = (e: React.MouseEvent, product: any) => {
+  const handleAddToCart = async (e: React.MouseEvent, product: any) => {
     e.stopPropagation();
-    addToCart(product);
+    await addToCart(product);
     window.dispatchEvent(new Event('open-cart'));
   };
 
@@ -432,6 +437,7 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
     if (activeFilters.priceRange[0] === 9999) return 'Couture Selection: Above ₹9,999';
     if (activeFilters.category.includes('Women')) return 'For Her: Signature Collection';
     if (activeFilters.category.includes('Men')) return 'For Him: Legacy Collection';
+    if (activeFilters.newArrivals) return 'New Arrivals: Freshly Dropped';
     return activeFilters.subcategory || (activeFilters.category.length === 1 ? `${activeFilters.category[0]} Jewellery` : 'Shop All Jewellery');
   };
 
@@ -612,7 +618,11 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
                       subcategory: '',
                       collection: [],
                       occasion: [],
+                      newArrivals: false,
                     })}
+
+
+
                     className="text-[10px] font-black uppercase tracking-tighter text-gold hover:text-charcoal transition-colors underline"
                   >
                     Reset
@@ -709,16 +719,30 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
           <div className="flex-1">
             <div className={`grid ${viewMode === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'} gap-6`}>
               {filteredProducts.length > 0 ? filteredProducts.map((product) => (
-                <div key={product.id} className="group">
-                  <div onClick={() => onProductClick(product)} className="relative aspect-[4/5] rounded-xl overflow-hidden mb-4 bg-white shadow-premium cursor-pointer">
+                <div key={product.id} className="group flex flex-col h-full">
+                  <div onClick={() => onProductClick(product)} className="relative aspect-[4/5] rounded-xl overflow-hidden mb-4 bg-white shadow-premium cursor-pointer shrink-0">
                     <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     <button onClick={(e) => { e.stopPropagation(); toggleWishlist(product); }} className={`absolute bottom-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all ${isInWishlist(product.id) ? 'bg-gold text-white' : 'bg-white text-charcoal opacity-0 group-hover:opacity-100'}`}><Heart className={`w-4 h-4 ${isInWishlist(product.id) ? 'fill-current' : ''}`} /></button>
                   </div>
-                  <div>
-                    <h3 onClick={() => onProductClick(product)} className="font-serif text-lg text-charcoal group-hover:text-gold transition-colors mb-1 cursor-pointer">{product.name}</h3>
-                    <p className="text-gold font-bold text-lg">₹{product.price?.toLocaleString()}</p>
-                    <div className="flex gap-2 mt-3">
-                      <button onClick={(e) => handleAddToCart(e, product)} className="flex-1 px-3 py-2 bg-gold text-white rounded-lg text-xs font-bold hover:bg-gold-dark">ADD TO BAG</button>
+                  <div className="flex flex-col flex-grow">
+                    <h3 
+                      onClick={() => onProductClick(product)} 
+                      className="font-serif text-lg text-charcoal group-hover:text-gold transition-colors mb-1 cursor-pointer line-clamp-2 min-h-[3rem]"
+                      title={product.name}
+                    >
+                      {product.name}
+                    </h3>
+                    <p className="text-gold font-bold text-lg mb-4">₹{product.price?.toLocaleString()}</p>
+                    <div className="mt-auto">
+                      {product.isNewArrival ? (
+                        <button disabled className="w-full px-3 py-2 bg-warm-gray/20 text-warm-gray rounded-lg text-xs font-bold cursor-not-allowed">
+                          COMING SOON
+                        </button>
+                      ) : (
+                        <button onClick={(e) => handleAddToCart(e, product)} className="w-full px-3 py-2 bg-gold text-white rounded-lg text-xs font-bold hover:bg-gold-dark transition-all transform active:scale-95">
+                          ADD TO BAG
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -730,7 +754,11 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
                   <h3 className="text-2xl font-serif text-charcoal mb-3">No matching products</h3>
                   <p className="text-warm-gray max-w-md">We couldn't find any products matching your current filters. Try removing some filters or adjusting your search.</p>
                   <button 
-                    onClick={() => setActiveFilters({ metal: [], category: [], collection: [], priceRange: [0, 1000000], subcategory: '', occasion: [], search: '' })}
+                    onClick={() => {
+                        setActiveFilters({ metal: [], category: [], collection: [], priceRange: [0, 1000000], subcategory: '', occasion: [], newArrivals: false });
+                        setSearchQuery('');
+                    }}
+
                     className="mt-8 px-8 py-3 bg-charcoal text-white rounded-full font-bold hover:bg-gold transition-colors"
                   >
                     Clear All Filters

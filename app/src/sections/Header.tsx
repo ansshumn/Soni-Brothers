@@ -12,7 +12,9 @@ interface HeaderProps {
   onSearch: (query: string) => void;
   cartCount: number;
   wishlistCount: number;
+  onAccountClick?: (tab?: 'profile' | 'orders' | 'addresses' | 'track' | 'goldcoins') => void;
 }
+
 
 import { useAuth } from '../context/AuthContext';
 import { AuthModal } from '../components/AuthModal';
@@ -27,8 +29,10 @@ export default function Header({
   onWishlistClick,
   onSearch,
   cartCount,
-  wishlistCount
+  wishlistCount,
+  onAccountClick
 }: HeaderProps) {
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -207,19 +211,16 @@ export default function Header({
             {/* Logo */}
             <button
               onClick={onHomeClick}
-              className="flex flex-col items-center transition-all hover:scale-105 group flex-shrink-0"
+              className="flex items-center transition-all hover:scale-105 group flex-shrink-0"
             >
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-[20px] h-[20px] text-gold group-hover:rotate-12 transition-transform" />
-                <span className="font-serif text-2xl lg:text-3xl tracking-[0.1em] text-charcoal font-medium">
-                  Soni Brothers
-                </span>
-                <Sparkles className="w-[18px] h-[18px] text-gold/60 group-hover:-rotate-12 transition-transform" />
-              </div>
-              <div className="text-[10px] mt-1 flex items-center text-charcoal/60 font-bold">
-                <span className="tracking-normal text-xs mr-2">स्पर्श</span>
-                <span className="uppercase tracking-[0.25em]">of Gold</span>
-              </div>
+              <img 
+                src="/images/logo.png" 
+                alt="Soni Brothers Logo" 
+                className="h-[65px] lg:h-[80px] w-auto object-contain"
+                onError={(e) => {
+                  e.currentTarget.src = 'https://via.placeholder.com/200x80?text=Soni+Brothers';
+                }}
+              />
             </button>
 
             {/* Original Styled Search Bar */}
@@ -349,26 +350,34 @@ export default function Header({
                           </div>
                           <Sparkles className="absolute top-4 right-4 w-5 h-5 text-gold/40" />
                         </div>
-                        <div className="mt-4 flex items-center justify-between bg-white/5 rounded-xl p-3 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer group/coins">
-                          <div className="flex items-center gap-2">
-                            <div className="w-5 h-5 rounded-full bg-gold/80 flex items-center justify-center text-charcoal text-[10px] font-black italic">SB</div>
-                            <span className="text-[10px] uppercase tracking-widest font-bold opacity-80">View GoldCoins</span>
+                          <div 
+                            onClick={() => onAccountClick?.('goldcoins')}
+                            className="mt-4 flex items-center justify-between bg-white/5 rounded-xl p-3 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer group/coins"
+                          >
+                            <div className="flex items-center gap-2">
+                              <div className="w-5 h-5 rounded-full bg-gold/80 flex items-center justify-center text-charcoal text-[10px] font-black italic">SB</div>
+                              <span className="text-[10px] uppercase tracking-widest font-bold opacity-80">View GoldCoins</span>
+                            </div>
+                            <ChevronDown className="w-3 h-3 group-hover/coins:translate-y-0.5 transition-transform" />
                           </div>
-                          <ChevronDown className="w-3 h-3 group-hover/coins:translate-y-0.5 transition-transform" />
-                        </div>
+
                       </div>
 
                       {/* Menu Items */}
                       <div className="py-2">
                         {[
-                          { label: 'Order History', icon: Package, count: 0 },
-                          { label: 'Corporate Gifting', icon: Gift },
-                          { label: 'Track Order', icon: Clock },
-                          { label: 'Manage Addresses', icon: MapPin },
-                          { label: 'Contact Us', icon: Sparkles }
+                          { label: 'Order History', icon: Package, tab: 'orders' as const },
+                          { label: 'Corporate Gifting', icon: Gift, action: onCorporateClick },
+                          { label: 'Track Order', icon: Clock, tab: 'track' as const },
+                          { label: 'Manage Addresses', icon: MapPin, tab: 'addresses' as const },
+                          { label: 'Contact Us', icon: Sparkles, action: () => alert('Contact us at support@sonibrothers.com') }
                         ].map((item, idx) => (
                           <button
                             key={idx}
+                            onClick={() => {
+                              if ('tab' in item) onAccountClick?.(item.tab);
+                              else if (item.action) item.action();
+                            }}
                             className="w-full flex items-center justify-between px-6 py-4 text-charcoal hover:bg-gold/5 transition-colors group/item"
                           >
                             <div className="flex items-center gap-4">
@@ -378,6 +387,7 @@ export default function Header({
                             <ChevronDown className="w-4 h-4 -rotate-90 text-charcoal/20 group-hover/item:text-gold transition-colors" />
                           </button>
                         ))}
+
                       </div>
 
                       {/* Logout Section */}

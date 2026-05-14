@@ -46,16 +46,19 @@ export default function GiftingGrid({ products, isLoading }: GiftingGridProps) {
                         {/* Hover Actions */}
                         <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3">
                             <button 
-                                onClick={() => addToCart({ ...p, metal: 'Gold', size: 'Standard' })}
+                                onClick={() => addToCart({ ...p, id: String(p.id), metal: 'Gold', size: 'Standard' })}
+
                                 className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-charcoal hover:bg-gold hover:text-white transition-all shadow-xl transform translate-y-4 group-hover:translate-y-0 duration-500"
                             >
                                 <ShoppingBag className="w-5 h-5" />
                             </button>
                             <button 
-                                onClick={() => toggleWishlist(p)}
-                                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all shadow-xl transform translate-y-4 group-hover:translate-y-0 duration-500 delay-75 ${isInWishlist(p.id) ? 'bg-gold text-white' : 'bg-white text-charcoal hover:bg-gold hover:text-white'}`}
+                                onClick={() => toggleWishlist({ ...p, id: String(p.id) })}
+                                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all shadow-xl transform translate-y-4 group-hover:translate-y-0 duration-500 delay-75 ${isInWishlist(String(p.id)) ? 'bg-gold text-white' : 'bg-white text-charcoal hover:bg-gold hover:text-white'}`}
+
                             >
-                                <Heart className={`w-5 h-5 ${isInWishlist(p.id) ? 'fill-current' : ''}`} />
+                                <Heart className={`w-5 h-5 ${isInWishlist(String(p.id)) ? 'fill-current' : ''}`} />
+
                             </button>
                         </div>
 
