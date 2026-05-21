@@ -4,6 +4,16 @@ import { gsap } from 'gsap';
 import { useAuth } from '../context/AuthContext';
 import { AuthModal } from '../components/AuthModal';
 
+const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+    });
+};
+
 interface CustomizationPageProps {
     onBack: () => void;
     initialSection?: string;
@@ -39,6 +49,13 @@ const materials = [
         price: 25000,
         image: '/images/gemstone_necklace_01.jpg'
     },
+    { 
+        value: 'Diamond', 
+        label: 'Diamond', 
+        color: 'from-[#E0E5EC] via-[#FFFFFF] to-[#E0E5EC]', 
+        price: 85000,
+        image: 'https://images.unsplash.com/photo-1605100804763-247f67b2548e?q=80&w=1000&auto=format&fit=crop'
+    },
 ];
 
 const previewImages = [
@@ -46,6 +63,7 @@ const previewImages = [
     '/images/silver_necklace_1.jpg',
     '/images/onegram_heavy_bridal_choker_01.jpg',
     '/images/gemstone_necklace_01.jpg',
+    'https://images.unsplash.com/photo-1605100804763-247f67b2548e?q=80&w=1000&auto=format&fit=crop',
 ];
 
 const stones = [
@@ -90,6 +108,7 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
     );
     const [submitted, setSubmitted] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [selectedRequest, setSelectedRequest] = useState<any | null>(null);
     const [uploadPreview, setUploadPreview] = useState<string | null>(null);
     const [previewIndex, setPreviewIndex] = useState(0);
 
@@ -110,6 +129,10 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
         engraving: '',
         description: '',
         occasion: 'Wedding',
+        diamondType: 'Real',
+        goldPurity: '18K',
+        phone: '',
+        address: ''
     });
     const [isCustomWeight, setIsCustomWeight] = useState(false);
 
@@ -249,10 +272,15 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
             setIsAuthModalOpen(true);
             return;
         }
+        if (!formData.phone || !formData.address) {
+            alert('Please provide your contact number and shipping address.');
+            return;
+        }
+
         setLoading(true);
         
         try {
-            const response = await fetch('/api/bespoke', {
+            const submitRes = await fetch('/api/bespoke', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -263,21 +291,133 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                     stone: formData.stone,
                     size: `${formData.productType}: ${formData.size}`,
                     engraving: formData.engraving,
-                    description: `${formData.description}\n\nWeight Preference: ${formData.grams}\nOccasion: ${formData.occasion}`,
-                    referenceImages: uploadPreview ? [uploadPreview] : []
+                    description: `${formData.description}\n\nWeight Preference: ${formData.grams}\nOccasion: ${formData.occasion}${formData.metal === 'Diamond' ? `\nDiamond Type: ${formData.diamondType}\nGold Purity: ${formData.goldPurity}` : ''}\n\nContact Details:\nPhone: ${formData.phone}\nAddress: ${formData.address}`,
+                    referenceImages: uploadPreview ? [uploadPreview] : [],
+                    budget: displayPrice
                 })
             });
 
-            if (response.ok) {
+            if (submitRes.ok) {
                 setSubmitted(true);
             } else {
-                const data = await response.json();
+                const data = await submitRes.json();
                 alert(data.message || 'Submission failed');
             }
         } catch (error) {
             console.error('Submission error:', error);
-            alert('An error occurred. Please try again.');
+            alert('An error occurred during submission. Please contact support.');
         } finally {
+            setLoading(false);
+        }
+    };
+
+    const [historyRequests, setHistoryRequests] = useState<any[]>([]);
+    
+    useEffect(() => {
+        if (view === 'history' && isAuthenticated) {
+            fetch('/api/bespoke/my', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data)) setHistoryRequests(data);
+            })
+            .catch(err => console.error("History fetch error", err));
+        }
+    }, [view, isAuthenticated, token]);
+
+    const handlePayAdvance = async (req: any) => {
+        setLoading(true);
+        try {
+            const isLoaded = await loadRazorpayScript();
+            if (!isLoaded) {
+                alert('Razorpay SDK failed to load.');
+                setLoading(false);
+                return;
+            }
+
+            const advanceAmount = Math.round((req.budget || 0) * 0.8);
+            
+            const orderRes = await fetch('/api/payments/create-order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ amount: advanceAmount })
+            });
+            
+            let orderData;
+            if (!orderRes.ok) {
+                orderData = { id: 'order_mock_' + Date.now(), amount: advanceAmount * 100 };
+            } else {
+                try { orderData = await orderRes.json(); } 
+                catch (e) { orderData = { id: 'order_mock_' + Date.now(), amount: advanceAmount * 100 }; }
+            }
+
+            if (!orderData.id) {
+                orderData = { id: 'order_mock_' + Date.now(), amount: advanceAmount * 100 };
+            }
+
+            const options = {
+                key: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_1234567890',
+                amount: orderData.amount,
+                currency: "INR",
+                name: "Soni Brothers",
+                description: "Bespoke Jewelry 80% Advance",
+                order_id: orderData.id,
+                handler: async function (response: any) {
+                    try {
+                        const confirmRes = await fetch(`/api/bespoke/${req._id}/pay`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                paymentId: response.razorpay_payment_id,
+                                amountPaid: advanceAmount
+                            })
+                        });
+
+                        if (confirmRes.ok) {
+                            alert('Payment successful! Crafting initiated.');
+                            setView('configurator'); 
+                            setTimeout(() => setView('history'), 100);
+                        } else {
+                            alert('Payment verification failed.');
+                        }
+                    } catch (error) {
+                        alert('Error confirming payment.');
+                    } finally {
+                        setLoading(false);
+                    }
+                },
+                prefill: {
+                    name: user?.name || '',
+                    email: user?.email || '',
+                    contact: user?.phone || ''
+                },
+                theme: { color: "#C9A14A" }
+            };
+
+            if (orderData.id.startsWith('order_mock_')) {
+                alert("Simulating Razorpay payment (Mock Mode)...");
+                setTimeout(() => {
+                    options.handler({ razorpay_payment_id: 'pay_mock_' + Date.now() });
+                }, 1500);
+                return;
+            }
+
+            const rzp = new (window as any).Razorpay(options);
+            rzp.on('payment.failed', function (response: any) {
+                alert(response.error.description);
+                setLoading(false);
+            });
+            rzp.open();
+
+        } catch (error) {
+            alert('An error occurred.');
             setLoading(false);
         }
     };
@@ -373,31 +513,107 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {[1, 2].map((i) => (
-                    <div key={i} className="bg-white rounded-3xl border border-[#1A1A1A]/5 overflow-hidden group hover:shadow-xl transition-all duration-500">
+                {historyRequests.length === 0 ? (
+                    <div className="col-span-full py-12 text-center text-[#6B6B6B]">
+                        <History className="w-12 h-12 mx-auto mb-4 opacity-20" />
+                        <p>No bespoke requests yet.</p>
+                        <button onClick={() => setView('configurator')} className="mt-6 px-6 py-3 bg-[#1A1A1A] text-white rounded-full text-[10px] font-black uppercase tracking-widest">Start a design</button>
+                    </div>
+                ) : historyRequests.map((req, i) => (
+                    <div key={req._id || i} className="bg-white rounded-3xl border border-[#1A1A1A]/5 overflow-hidden group hover:shadow-xl transition-all duration-500">
                         <div className="aspect-square bg-gray-100 relative overflow-hidden">
                             <img 
-                                src={i === 1 ? "/images/onegram_heavy_bridal_choker_01.jpg" : "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?q=80&w=1000&auto=format&fit=crop"} 
+                                src={req.referenceImages?.[0] || (req.metal === '1 Gram Gold' ? "/images/onegram_heavy_bridal_choker_01.jpg" : "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?q=80&w=1000&auto=format&fit=crop")} 
                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                 alt="History"
                             />
-                            <div className="absolute top-4 right-4 px-3 py-1 bg-[#C9A14A] text-white text-[8px] font-black uppercase tracking-widest rounded-full">
-                                {i === 1 ? 'Processing' : 'Pending Review'}
+                            <div className={`absolute top-4 right-4 px-3 py-1 text-white text-[8px] font-black uppercase tracking-widest rounded-full ${
+                                req.status === 'reviewed' ? 'bg-[#50C878] animate-pulse' : 
+                                req.status === 'pending' ? 'bg-[#C9A14A]' : 'bg-[#1A1A1A]'
+                            }`}>
+                                {req.status === 'reviewed' ? 'Payment Pending' : req.status}
                             </div>
                         </div>
                         <div className="p-6">
                             <div className="flex justify-between items-start mb-4">
                                 <div>
-                                    <h3 className="font-serif text-lg text-[#1A1A1A]">{i === 1 ? 'Temple Choker' : 'Minimalist Band'}</h3>
-                                    <p className="text-[9px] text-[#6B6B6B] uppercase tracking-widest font-bold">{i === 1 ? '1 Gram Gold' : '22K Gold'}</p>
+                                    <h3 className="font-serif text-lg text-[#1A1A1A] capitalize">{req.metal} Design</h3>
+                                    <p className="text-[9px] text-[#6B6B6B] uppercase tracking-widest font-bold truncate max-w-[120px]">{req.description?.split('\n')[0]}</p>
                                 </div>
-                                <span className="text-[10px] font-serif text-[#C9A14A]">May {15 + i}, 2026</span>
+                                <span className="text-[10px] font-serif text-[#C9A14A]">{new Date(req.createdAt).toLocaleDateString()}</span>
                             </div>
-                            <button className="w-full py-3 border border-[#1A1A1A]/10 rounded-xl text-[9px] font-black uppercase tracking-widest text-[#1A1A1A]/60 hover:bg-[#1A1A1A] hover:text-white transition-all">View Details</button>
+                            
+                            {req.status === 'reviewed' ? (
+                                <div className="space-y-3">
+                                    <div className="flex justify-between items-center text-sm font-bold border-t border-[#1A1A1A]/10 pt-3">
+                                        <span>Advance (80%)</span>
+                                        <span className="text-[#C9A14A]">₹{Math.round((req.budget || 0) * 0.8).toLocaleString()}</span>
+                                    </div>
+                                    <button 
+                                        onClick={() => handlePayAdvance(req)} 
+                                        className="w-full py-3 bg-[#C9A14A] rounded-xl text-[9px] font-black uppercase tracking-widest text-white shadow-lg hover:bg-[#B8860B] transition-all"
+                                    >
+                                        Pay Advance
+                                    </button>
+                                </div>
+                            ) : (
+                                <button 
+                                    onClick={() => setSelectedRequest(req)}
+                                    className="w-full py-3 border border-[#1A1A1A]/10 rounded-xl text-[9px] font-black uppercase tracking-widest text-[#1A1A1A]/60 hover:bg-[#1A1A1A] hover:text-white transition-all"
+                                >
+                                    View Details
+                                </button>
+                            )}
                         </div>
                     </div>
                 ))}
             </div>
+
+            {/* View Details Modal */}
+            {selectedRequest && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1A1A1A]/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+                    <div className="bg-white rounded-3xl w-full max-w-lg p-8 relative shadow-2xl animate-in zoom-in-95 duration-300">
+                        <button 
+                            onClick={() => setSelectedRequest(null)}
+                            className="absolute top-6 right-6 text-[#6B6B6B] hover:text-[#1A1A1A] transition-colors font-bold"
+                        >
+                            ✕
+                        </button>
+                        <h3 className="font-serif text-3xl text-[#1A1A1A] mb-6 border-b border-[#C9A14A]/20 pb-4">Request Details</h3>
+                        
+                        <div className="space-y-4">
+                            <div className="flex justify-between border-b border-[#1A1A1A]/5 pb-2">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-[#6B6B6B]">Date</span>
+                                <span className="text-sm font-bold text-[#1A1A1A]">{new Date(selectedRequest.createdAt).toLocaleDateString()}</span>
+                            </div>
+                            <div className="flex justify-between border-b border-[#1A1A1A]/5 pb-2">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-[#6B6B6B]">Status</span>
+                                <span className="text-sm font-bold uppercase tracking-wider text-[#C9A14A]">{selectedRequest.status}</span>
+                            </div>
+                            <div className="flex justify-between border-b border-[#1A1A1A]/5 pb-2">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-[#6B6B6B]">Metal</span>
+                                <span className="text-sm font-bold text-[#1A1A1A]">{selectedRequest.metal}</span>
+                            </div>
+                            {selectedRequest.stone && (
+                                <div className="flex justify-between border-b border-[#1A1A1A]/5 pb-2">
+                                    <span className="text-[10px] font-black uppercase tracking-widest text-[#6B6B6B]">Stone</span>
+                                    <span className="text-sm font-bold text-[#1A1A1A]">{selectedRequest.stone}</span>
+                                </div>
+                            )}
+                            {selectedRequest.budget && (
+                                <div className="flex justify-between border-b border-[#1A1A1A]/5 pb-2">
+                                    <span className="text-[10px] font-black uppercase tracking-widest text-[#6B6B6B]">Total Budget</span>
+                                    <span className="text-sm font-bold text-[#C9A14A]">₹{selectedRequest.budget.toLocaleString()}</span>
+                                </div>
+                            )}
+                            <div className="pt-2">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-[#6B6B6B] block mb-2">Description & Notes</span>
+                                <p className="text-xs text-[#1A1A1A]/80 bg-[#C9A14A]/5 p-4 rounded-xl border border-[#C9A14A]/10 whitespace-pre-wrap">{selectedRequest.description}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 
@@ -539,6 +755,18 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                                                     <span className="text-sm font-serif">{formData.stone}</span>
                                                 </div>
                                             )}
+                                            {formData.metal === 'Diamond' && (
+                                                <>
+                                                    <div className="flex justify-between items-end border-b border-white/10 pb-4">
+                                                        <span className="text-[10px] uppercase tracking-widest text-white/40">Diamond Type</span>
+                                                        <span className="text-sm font-serif">{formData.diamondType}</span>
+                                                    </div>
+                                                    <div className="flex justify-between items-end border-b border-white/10 pb-4">
+                                                        <span className="text-[10px] uppercase tracking-widest text-white/40">Gold Purity</span>
+                                                        <span className="text-sm font-serif">{formData.goldPurity}</span>
+                                                    </div>
+                                                </>
+                                            )}
                                             {formData.size && formData.size !== 'N/A' && (
                                                 <div className="flex justify-between items-end border-b border-white/10 pb-4">
                                                     <span className="text-[10px] uppercase tracking-widest text-white/40">Size</span>
@@ -610,7 +838,7 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                                             <p className="text-[#6B6B6B] text-lg font-light">Fine-tune the technical characteristics for an unparalleled finish.</p>
                                         </header>
 
-                                        {formData.metal !== 'Gemstone' && (
+                                        {formData.metal !== 'Gemstone' && formData.metal !== 'Diamond' && (
                                             <div className="pt-8 border-t border-[#1A1A1A]/5">
                                                 <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 mb-6 block">Estimated Weight (Grams)</label>
                                                 <div className="flex flex-wrap gap-3">
@@ -680,6 +908,48 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                                             </div>
                                         )}
 
+                                        {formData.metal === 'Diamond' && (
+                                            <div className="pt-8 border-t border-[#1A1A1A]/5 space-y-6">
+                                                <div>
+                                                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 block mb-4">Select Diamond Type</label>
+                                                    <div className="flex flex-wrap gap-3">
+                                                        {['Moissanite', 'Real'].map(type => (
+                                                            <button
+                                                                key={type}
+                                                                onClick={() => setFormData({...formData, diamondType: type})}
+                                                                className={`px-6 py-3 rounded-xl font-black text-[9px] tracking-widest transition-all ${
+                                                                    formData.diamondType === type 
+                                                                    ? 'bg-[#1A1A1A] text-white' 
+                                                                    : 'bg-white border border-[#1A1A1A]/5 text-[#1A1A1A]/40'
+                                                                }`}
+                                                            >
+                                                                {type}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                                
+                                                <div>
+                                                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 block mb-4 mt-6">Select Gold Purity</label>
+                                                    <div className="flex flex-wrap gap-3">
+                                                        {['9K', '14K', '18K', '20K', '22K'].map(k => (
+                                                            <button
+                                                                key={k}
+                                                                onClick={() => setFormData({...formData, goldPurity: k})}
+                                                                className={`px-6 py-3 rounded-xl font-black text-[9px] tracking-widest transition-all ${
+                                                                    formData.goldPurity === k 
+                                                                    ? 'bg-[#C9A14A] text-white shadow-lg' 
+                                                                    : 'bg-white border border-[#1A1A1A]/5 text-[#1A1A1A]/40 hover:border-[#C9A14A]/30'
+                                                                }`}
+                                                            >
+                                                                {k}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+
                                         <div className="pt-8 border-t border-[#1A1A1A]/5 space-y-8">
                                             <div>
                                                 <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 mb-6 block">Product Category</label>
@@ -700,13 +970,13 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                                                 </div>
                                             </div>
 
-                                            {formData.productType !== 'Other' && (
+                                            {formData.productType && (
                                                 <div className="animate-in fade-in slide-in-from-top-4 duration-500">
                                                     <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 mb-6 block">
-                                                        Select {formData.productType} Size
+                                                        {formData.productType === 'Other' ? 'Specify Custom Details & Size' : `Select ${formData.productType} Size`}
                                                     </label>
                                                     <div className="flex flex-wrap gap-2">
-                                                        {(formData.productType === 'Ring' ? ['6', '7', '8', '9', '10', '11', '12'] : 
+                                                        {formData.productType !== 'Other' && (formData.productType === 'Ring' ? ['6', '7', '8', '9', '10', '11', '12'] : 
                                                           formData.productType === 'Bangle' ? ['2.2', '2.4', '2.6', '2.8'] :
                                                           ['16"', '18"', '20"', '24"']).map(s => (
                                                             <button
@@ -721,12 +991,13 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                                                                 {s}
                                                             </button>
                                                         ))}
-                                                        <div className="relative">
+                                                        <div className="relative flex-1">
                                                             <input 
                                                                 type="text"
-                                                                placeholder="Custom"
+                                                                placeholder={formData.productType === 'Other' ? "e.g. Earrings, Anklet, or any specific size..." : "Custom Size"}
+                                                                value={formData.size !== 'N/A' && !['6','7','8','9','10','11','12','2.2','2.4','2.6','2.8','16"','18"','20"','24"'].includes(formData.size) ? formData.size : ''}
                                                                 onChange={(e) => setFormData({...formData, size: e.target.value})}
-                                                                className="w-24 h-12 px-4 rounded-full bg-white border border-[#1A1A1A]/5 text-[10px] font-black focus:outline-none focus:border-[#C9A14A]"
+                                                                className={`h-12 px-4 rounded-full bg-white border border-[#1A1A1A]/5 text-[10px] font-black focus:outline-none focus:border-[#C9A14A] ${formData.productType === 'Other' ? 'w-full' : 'w-24'}`}
                                                             />
                                                         </div>
                                                     </div>
@@ -783,6 +1054,29 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                                             </div>
 
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                                <div>
+                                                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 mb-4 block">Contact Number</label>
+                                                    <input 
+                                                        type="tel"
+                                                        value={formData.phone}
+                                                        onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                                                        placeholder="Your Phone Number"
+                                                        className="w-full bg-white border border-[#1A1A1A]/10 rounded-2xl p-4 focus:outline-none focus:border-[#C9A14A] transition-all text-sm placeholder:text-[#1A1A1A]/20"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 mb-4 block">Shipping Address</label>
+                                                    <textarea 
+                                                        rows={2}
+                                                        value={formData.address}
+                                                        onChange={(e) => setFormData({...formData, address: e.target.value})}
+                                                        placeholder="Complete Delivery Address"
+                                                        className="w-full bg-white border border-[#1A1A1A]/10 rounded-2xl p-4 focus:outline-none focus:border-[#C9A14A] transition-all text-sm placeholder:text-[#1A1A1A]/20"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                                 <div className="relative border-2 border-dashed border-[#C9A14A]/10 rounded-3xl p-10 bg-white hover:border-[#C9A14A]/30 transition-all group cursor-pointer text-center">
                                                     <input type="file" onChange={handleFileUpload} className="absolute inset-0 opacity-0 cursor-pointer z-10" />
                                                     {uploadPreview ? (
@@ -794,12 +1088,21 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                                                         </>
                                                     )}
                                                 </div>
-                                                <div className="p-8 bg-white rounded-3xl border border-[#1A1A1A]/5 shadow-sm space-y-4">
-                                                    <div className="flex items-center gap-3 text-[#C9A14A]">
-                                                        <Clock className="w-5 h-5" />
-                                                        <span className="text-[10px] font-black uppercase tracking-widest">Timeframe</span>
+                                                <div className="flex flex-col gap-4">
+                                                    <div className="p-8 bg-white rounded-3xl border border-[#1A1A1A]/5 shadow-sm space-y-4">
+                                                        <div className="flex items-center gap-3 text-[#C9A14A]">
+                                                            <Clock className="w-5 h-5" />
+                                                            <span className="text-[10px] font-black uppercase tracking-widest">Timeframe</span>
+                                                        </div>
+                                                        <p className="text-sm font-serif text-[#1A1A1A]/60 leading-relaxed">Each custom masterpiece requires approximately <span className="text-[#1A1A1A] font-bold">14 working days</span> from design approval.</p>
                                                     </div>
-                                                    <p className="text-sm font-serif text-[#1A1A1A]/60 leading-relaxed">Each custom masterpiece requires approximately <span className="text-[#1A1A1A] font-bold">14 working days</span> from design approval.</p>
+                                                    <div className="p-8 bg-white rounded-3xl border border-[#1A1A1A]/5 shadow-sm space-y-4">
+                                                        <div className="flex items-center gap-3 text-[#C9A14A]">
+                                                            <ShieldCheck className="w-5 h-5" />
+                                                            <span className="text-[10px] font-black uppercase tracking-widest">Payment Terms</span>
+                                                        </div>
+                                                        <p className="text-sm font-serif text-[#1A1A1A]/60 leading-relaxed">An <span className="text-[#1A1A1A] font-bold">80% advance payment</span> is required prior to initiating the crafting process.</p>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>

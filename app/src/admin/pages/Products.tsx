@@ -21,6 +21,7 @@ export default function Products() {
         metal: '22K Gold',
         stock: '1',
         weight: '',
+        size: '',
         purity: '22K',
         tags: '',
         image: '',
@@ -102,6 +103,7 @@ export default function Products() {
             metal: '22K Gold',
             stock: '1',
             weight: '',
+            size: '',
             purity: '22K',
             tags: '',
             image: '',
@@ -121,6 +123,7 @@ export default function Products() {
             metal: product.metal,
             stock: product.stock.toString(),
             weight: product.weight?.toString() || '',
+            size: product.size?.toString() || '',
             purity: (product.purity || product.metal?.split(' ')[0] || '22K').toString(),
             tags: product.tags?.join(', ') || '',
             image: product.images?.[0] || product.image || '',
@@ -160,6 +163,7 @@ export default function Products() {
                 price: Number(formData.price),
                 stock: Number(formData.stock),
                 weight: Number(formData.weight) || 0,
+                size: formData.size,
                 tags: formData.tags.split(',').map(t => t.trim()).filter(t => t),
                 images: formData.image ? [formData.image] : [],
                 isNewArrival: formData.isNewArrival
@@ -380,7 +384,7 @@ export default function Products() {
                                     {/* 3. Specifications */}
                                     <div className="bg-gray-50 p-6 rounded-xl border border-gray-100">
                                         <h3 className="text-sm font-bold uppercase tracking-widest text-charcoal mb-4">3. Specifications</h3>
-                                        <div className="grid grid-cols-3 gap-4">
+                                        <div className="grid grid-cols-2 gap-4">
                                             <div>
                                                 <label className="block text-sm text-charcoal mb-1">Metal</label>
                                                 <input type="text" value={formData.metal} onChange={e => setFormData({ ...formData, metal: e.target.value })} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-gold" />
@@ -392,6 +396,10 @@ export default function Products() {
                                             <div>
                                                 <label className="block text-sm text-charcoal mb-1">Weight (g)</label>
                                                 <input type="number" step="0.01" value={formData.weight} onChange={e => setFormData({ ...formData, weight: e.target.value })} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-gold" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-sm text-charcoal mb-1">Size (e.g., 25x30 cm)</label>
+                                                <input type="text" value={formData.size} onChange={e => setFormData({ ...formData, size: e.target.value })} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-gold" placeholder="e.g. 25x30 cm" />
                                             </div>
                                         </div>
                                     </div>

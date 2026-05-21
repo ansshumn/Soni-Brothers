@@ -12,6 +12,7 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
   const [quantity, setQuantity] = useState(1);
   const [selectedMetal, setSelectedMetal] = useState('22K Gold');
   const [selectedSize, setSelectedSize] = useState('');
+  const [customSize, setCustomSize] = useState('');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('description');
   const { addToCart } = useCart();
@@ -39,11 +40,12 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
   }, [availableSizes]);
 
   const handleAddToCart = async () => {
+    const finalSize = selectedSize === 'Custom' ? (customSize || 'Custom') : (selectedSize || 'Standard');
     await addToCart({
       ...product,
       quantity,
       metal: selectedMetal,
-      size: selectedSize || 'Standard'
+      size: finalSize
     });
     window.dispatchEvent(new Event('open-cart'));
   };
@@ -167,9 +169,9 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                   {availableSizes.map((size) => (
                     <button
                       key={size}
-                      onClick={() => setSelectedSize(size)}
+                      onClick={() => { setSelectedSize(size); setCustomSize(''); }}
                       className={`w-12 h-12 border rounded-full text-sm transition-all flex items-center justify-center ${
-                        selectedSize === size
+                        selectedSize === size && selectedSize !== 'Custom'
                           ? 'border-gold bg-gold text-white shadow-md'
                           : 'border-light-gray text-warm-gray hover:border-gold hover:text-gold'
                       }`}
@@ -177,7 +179,30 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                       {size}
                     </button>
                   ))}
+                  {/* Custom size button */}
+                  <button
+                    onClick={() => setSelectedSize('Custom')}
+                    className={`px-4 h-12 border rounded-full text-sm transition-all flex items-center justify-center ${
+                      selectedSize === 'Custom'
+                        ? 'border-gold bg-gold text-white shadow-md'
+                        : 'border-light-gray text-warm-gray hover:border-gold hover:text-gold'
+                    }`}
+                  >
+                    Custom
+                  </button>
                 </div>
+                {selectedSize === 'Custom' && (
+                  <div className="mt-3">
+                    <input
+                      type="text"
+                      value={customSize}
+                      onChange={(e) => setCustomSize(e.target.value)}
+                      placeholder="Enter your size (e.g. 21, 2.5, 22&quot;)"
+                      className="w-full px-4 py-2.5 border border-gold/40 rounded-xl text-sm text-charcoal focus:outline-none focus:border-gold bg-white placeholder-warm-gray"
+                    />
+                    <p className="text-xs text-warm-gray mt-1">We'll confirm this size before dispatching your order.</p>
+                  </div>
+                )}
               </div>
             )}
 

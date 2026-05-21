@@ -28,7 +28,7 @@ export default function Bespoke() {
         fetchRequests();
     }, []);
 
-    const updateStatus = async (id: string, status: string) => {
+    const updateStatus = async (id: string, status: string, budget?: number) => {
         try {
             const token = localStorage.getItem('soni_token');
             const res = await fetch(`http://localhost:5000/api/bespoke/${id}/status`, {
@@ -37,13 +37,20 @@ export default function Bespoke() {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify({ status })
+                body: JSON.stringify({ status, budget })
             });
             if (res.ok) {
                 fetchRequests();
             }
         } catch (err) {
             console.error(err);
+        }
+    };
+
+    const handleQuote = (id: string) => {
+        const price = prompt('Enter the final quoted price (total) for this bespoke request:');
+        if (price && !isNaN(Number(price))) {
+            updateStatus(id, 'reviewed', Number(price));
         }
     };
 
@@ -56,8 +63,9 @@ export default function Bespoke() {
     const getStatusStyles = (status: string) => {
         switch (status) {
             case 'completed': return 'bg-green-50 text-green-700 border-green-200';
-            case 'processing': return 'bg-blue-50 text-blue-700 border-blue-200';
-            case 'rejected': return 'bg-red-50 text-red-700 border-red-200';
+            case 'in-progress': return 'bg-blue-50 text-blue-700 border-blue-200';
+            case 'reviewed': return 'bg-purple-50 text-purple-700 border-purple-200';
+            case 'cancelled': return 'bg-red-50 text-red-700 border-red-200';
             default: return 'bg-yellow-50 text-yellow-700 border-yellow-200';
         }
     };
@@ -101,9 +109,10 @@ export default function Bespoke() {
                                 className={`px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border focus:outline-none cursor-pointer ${getStatusStyles(request.status)}`}
                             >
                                 <option value="pending">Pending</option>
-                                <option value="processing">Processing</option>
+                                <option value="reviewed">Reviewed (Payment Pending)</option>
+                                <option value="in-progress">In-Progress</option>
                                 <option value="completed">Completed</option>
-                                <option value="rejected">Rejected</option>
+                                <option value="cancelled">Cancelled</option>
                             </select>
                         </div>
 
@@ -122,6 +131,14 @@ export default function Bespoke() {
                                 <p className="font-bold text-[10px] uppercase tracking-wider text-warm-gray mb-1">Requirement:</p>
                                 {request.description}
                                 {request.budget && <p className="mt-2 font-bold text-gold">Budget: ₹{request.budget.toLocaleString()}</p>}
+                                {request.status === 'pending' && (
+                                    <button 
+                                        onClick={() => handleQuote(request._id)}
+                                        className="mt-3 w-full py-2 bg-charcoal text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-gold transition-colors"
+                                    >
+                                        Set Final Price & Accept
+                                    </button>
+                                )}
                             </div>
 
                             <div className="flex items-center justify-between pt-4 border-t border-light-gray/20">

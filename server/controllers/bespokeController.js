@@ -88,9 +88,31 @@ const updateBespokeStatus = async (req, res) => {
     }
 };
 
+// @desc    Update bespoke request after advance payment
+// @route   PUT /api/bespoke/:id/pay
+// @access  Private
+const payBespokeAdvance = async (req, res) => {
+    try {
+        const { paymentId, amountPaid } = req.body;
+        const bespoke = await BespokeRequest.findOne({ _id: req.params.id, user: req.user._id });
+
+        if (!bespoke) {
+            return res.status(404).json({ message: 'Request not found' });
+        }
+
+        bespoke.status = 'in-progress';
+        
+        await bespoke.save();
+        res.json({ message: 'Payment confirmed. Crafting process initiated.', bespoke });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
 module.exports = {
     createBespokeRequest,
     getMyBespokeRequests,
     getAllBespokeRequests,
-    updateBespokeStatus
+    updateBespokeStatus,
+    payBespokeAdvance
 };

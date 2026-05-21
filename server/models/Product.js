@@ -20,6 +20,7 @@ const productSchema = new mongoose.Schema({
         required: true
     },
     weight: { type: Number }, // in grams
+    size: { type: String },
     purity: { type: String },
     stone: { type: String },
     stock: { type: Number, default: 0 },
