@@ -26,16 +26,44 @@ export default function CheckoutFlow({ isOpen, onClose, totalAmount }: CheckoutF
 
     if (!isOpen) return null;
 
-    const handlePlaceOrder = () => {
+    const handlePlaceOrder = async () => {
         setIsProcessing(true);
-        // Simulate Payment & Order Creation
-        setTimeout(() => {
-            setIsProcessing(false);
+        try {
+            const token = localStorage.getItem('soni_token');
+            if (!token) {
+                alert("Please log in to place an order.");
+                setIsProcessing(false);
+                return;
+            }
+
+            const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/orders`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    items: cartItems,
+                    totalAmount,
+                    shippingAddress: address
+                })
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.message || "Failed to place order");
+            }
+
             setStep('confirm');
             setTimeout(() => {
                 clearCart();
             }, 500);
-        }, 2000);
+        } catch (error) {
+            console.error("Order error:", error);
+            alert(error instanceof Error ? error.message : "Something went wrong while placing the order.");
+        } finally {
+            setIsProcessing(false);
+        }
     };
 
     return (

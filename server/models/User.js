@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema({
     addresses: [addressSchema],
     wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
     goldCoins: { type: Number, default: 0 },
+    avatar: { type: String },
     createdAt: { type: Date, default: Date.now }
 
 });

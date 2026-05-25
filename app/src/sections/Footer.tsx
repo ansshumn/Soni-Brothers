@@ -13,7 +13,7 @@ export default function Footer() {
   }, []);
 
   const footerLinks = {
-    shop: ['Gold', 'Silver', '1 Gram', 'Gem Stone', 'Mysha Collection', 'New Arrivals'],
+    shop: ['Gold', 'Silver', '1 Gram', 'Gem Stone', 'Maysha Collection', 'New Arrivals'],
     support: ['Shipping & Returns', 'Care Guide', 'Size Guide', 'FAQ', 'Contact Us'],
     company: ['Our Story', 'Craftsmanship', 'Sustainability', 'Careers', 'Press'],
   };

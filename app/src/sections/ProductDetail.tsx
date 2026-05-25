@@ -18,7 +18,7 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
 
-  const metals = ['18K Gold', '20K Gold', '22K Gold'];
+  const metals = ['9K Gold', '14K Gold', '18K Gold', '20K Gold', '22K Gold'];
   
   const getAvailableSizes = () => {
     const category = (product.category || '').toLowerCase();
@@ -170,7 +170,9 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                     <button
                       key={size}
                       onClick={() => { setSelectedSize(size); setCustomSize(''); }}
-                      className={`w-12 h-12 border rounded-full text-sm transition-all flex items-center justify-center ${
+                      className={`h-12 border rounded-full text-sm transition-all flex items-center justify-center ${
+                        size.length > 4 ? 'px-4 w-auto' : 'w-12'
+                      } ${
                         selectedSize === size && selectedSize !== 'Custom'
                           ? 'border-gold bg-gold text-white shadow-md'
                           : 'border-light-gray text-warm-gray hover:border-gold hover:text-gold'
@@ -286,23 +288,29 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
               <div className="text-warm-gray text-sm leading-relaxed">
                 {activeTab === 'description' && (
                   <p>
-                    {product.description || `Exquisite craftsmanship meets timeless elegance in this stunning piece. Handcrafted by master artisans using traditional techniques passed down through generations. Perfect for both everyday wear and special occasions.`}
+                    {product.description || 'No description available for this product.'}
                   </p>
                 )}
                 {activeTab === 'specifications' && (
                   <div className="space-y-2">
-                    <div className="flex justify-between py-2 border-b border-light-gray">
-                      <span>Metal Purity</span>
-                      <span className="text-charcoal font-medium">{product.metal || selectedMetal}</span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-light-gray">
-                      <span>Weight</span>
-                      <span className="text-charcoal font-medium">{product.weight || '4.2 grams'}</span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-light-gray">
-                      <span>Category</span>
-                      <span className="text-charcoal font-medium">{product.category}</span>
-                    </div>
+                    {(product.metal || selectedMetal) && (
+                      <div className="flex justify-between py-2 border-b border-light-gray">
+                        <span>Metal Purity</span>
+                        <span className="text-charcoal font-medium">{product.metal || selectedMetal}</span>
+                      </div>
+                    )}
+                    {product.weight && (
+                      <div className="flex justify-between py-2 border-b border-light-gray">
+                        <span>Weight</span>
+                        <span className="text-charcoal font-medium">{product.weight}</span>
+                      </div>
+                    )}
+                    {product.category && (
+                      <div className="flex justify-between py-2 border-b border-light-gray">
+                        <span>Category</span>
+                        <span className="text-charcoal font-medium">{product.category}</span>
+                      </div>
+                    )}
                     {product.specifications && Object.entries(product.specifications).map(([key, val]: [string, any]) => (
                       <div key={key} className="flex justify-between py-2 border-b border-light-gray">
                         <span className="capitalize">{key}</span>
@@ -319,20 +327,24 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                         <p className="font-serif text-charcoal italic">Launching Soon!</p>
                         <p className="text-xs mt-1">Reviews will be available after the official drop.</p>
                       </div>
-                    ) : (
-                      [1, 2, 3].map((review) => (
-                        <div key={review} className="border-b border-light-gray pb-4">
+                    ) : product.reviewsList && product.reviewsList.length > 0 ? (
+                      product.reviewsList.map((review: any, idx: number) => (
+                        <div key={idx} className="border-b border-light-gray pb-4">
                           <div className="flex items-center gap-2 mb-2">
                             <div className="flex text-gold text-xs">
-                              {'★'.repeat(5)}
+                              {'★'.repeat(review.rating || 5)}
                             </div>
-                            <span className="text-charcoal text-sm font-medium">Priya Sharma</span>
+                            <span className="text-charcoal text-sm font-medium">{review.author || 'Verified Buyer'}</span>
                           </div>
                           <p className="text-warm-gray text-sm">
-                            Absolutely beautiful piece! The craftsmanship is exceptional.
+                            {review.text}
                           </p>
                         </div>
                       ))
+                    ) : (
+                      <div className="py-8 text-center">
+                        <p className="text-warm-gray text-sm">No reviews yet. Be the first to review this product!</p>
+                      </div>
                     )}
                   </div>
                 )}

@@ -91,8 +91,25 @@ const getUserProfile = async (req, res) => {
 // @access  Private/Admin
 const getCustomers = async (req, res) => {
     try {
-        const users = await User.find({ role: 'user' }).select('-password').sort({ createdAt: -1 });
-        res.json(users);
+        const users = await User.find({}).select('-password').sort({ createdAt: -1 }).lean();
+        
+        const Order = require('../models/Order');
+        
+        const orderCounts = await Order.aggregate([
+            { $group: { _id: "$user", count: { $sum: 1 } } }
+        ]);
+
+        const orderCountMap = {};
+        orderCounts.forEach(oc => {
+            orderCountMap[oc._id.toString()] = oc.count;
+        });
+
+        const usersWithCount = users.map(u => ({
+            ...u,
+            orderCount: orderCountMap[u._id.toString()] || 0
+        }));
+
+        res.json(usersWithCount);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

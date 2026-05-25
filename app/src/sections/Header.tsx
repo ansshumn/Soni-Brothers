@@ -582,8 +582,14 @@ export default function Header({
                           <div className="w-14 h-14 rounded-full bg-ivory flex items-center justify-center group-hover:bg-gold/10 group-hover:scale-110 transition-all duration-300 border border-light-gray/10 text-gold/60 group-hover:text-gold shadow-sm">
                             {getIcon(item.icon)}
                           </div>
-                          <span className="text-[14px] text-charcoal font-normal group-hover:text-gold group-hover:font-medium transition-all">
+                          <span className="text-[14px] text-charcoal font-normal group-hover:text-gold group-hover:font-medium transition-all flex items-center gap-2">
                             {item.label}
+                            {item.label.includes('Maysha') && (
+                              <span className="text-[8px] font-black uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full flex items-center gap-1" style={{ background: 'linear-gradient(135deg, rgba(184,169,212,0.15), rgba(212,169,184,0.1))', color: '#B8A9D4', border: '1px solid rgba(184,169,212,0.2)' }}>
+                                <span className="w-1 h-1 rounded-full animate-ping" style={{ background: '#B8A9D4' }}></span>
+                                SUB-BRAND
+                              </span>
+                            )}
                           </span>
                         </button>
                       ))}

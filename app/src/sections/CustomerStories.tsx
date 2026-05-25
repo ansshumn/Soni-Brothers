@@ -1,25 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Plus, X, Heart, Star, Sparkles } from 'lucide-react';
+import { Plus, X, Heart, Star, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const getInitials = (name: string) => {
+  return name.trim().charAt(0).toUpperCase() || '?';
+};
+
+const getAvatarColor = (name: string) => {
+  const colors = [
+    'bg-gradient-to-tr from-rose-500 to-pink-500 text-white',
+    'bg-gradient-to-tr from-blue-600 to-indigo-500 text-white',
+    'bg-gradient-to-tr from-emerald-500 to-teal-500 text-white',
+    'bg-gradient-to-tr from-amber-500 to-orange-500 text-white',
+    'bg-gradient-to-tr from-purple-600 to-violet-500 text-white',
+    'bg-gradient-to-tr from-cyan-500 to-blue-500 text-white',
+    'bg-gradient-to-tr from-fuchsia-600 to-pink-500 text-white'
+  ];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const index = Math.abs(hash) % colors.length;
+  return colors[index];
+};
 
 const fallbackStories = [
   {
     name: 'Virda',
     review: "A big shout out to you guys for improving my hubby's gifting tastes. Completely in love with my ring!",
-    image: '/images/gold_ring_1.jpg', 
+    image: '', 
   },
   {
     name: 'Harshika',
     review: "Never thought buying jewellery would be this easy, thanks for helping make my mom's birthday special.",
-    image: '/images/gold_necklace_1.jpg',
+    image: '',
   },
   {
     name: 'Priya',
     review: "Gifted these earrings to my sister on her wedding and she loved them! I am obsessed with buying gifts from Soni Brothers.",
-    image: '/images/gold_earring_1.jpg',
+    image: '',
   }
 ];
 
@@ -29,6 +51,38 @@ export default function CustomerStories() {
   const [stories, setStories] = useState<any[]>(fallbackStories);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newStory, setNewStory] = useState({ name: '', review: '' });
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
+
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const getVisibleCards = () => {
+    if (windowWidth >= 1024) return 3; // lg
+    if (windowWidth >= 768) return 2;  // md
+    return 1;                          // sm
+  };
+
+  const visibleCards = getVisibleCards();
+  const maxIndex = Math.max(0, stories.length - visibleCards);
+
+  // Auto reset index if it exceeds maxIndex due to resize
+  useEffect(() => {
+    if (currentIndex > maxIndex) {
+      setCurrentIndex(maxIndex);
+    }
+  }, [visibleCards, maxIndex, currentIndex]);
+
+  const handlePrev = () => {
+    setCurrentIndex(prev => Math.max(0, prev - 1));
+  };
+
+  const handleNext = () => {
+    setCurrentIndex(prev => Math.min(maxIndex, prev + 1));
+  };
 
   useEffect(() => {
     const fetchReviews = async () => {
@@ -38,10 +92,9 @@ export default function CustomerStories() {
         
         if (res.ok && data.reviews && data.reviews.length > 0) {
           const formatted = data.reviews.map((r: any) => ({
-            name: r.user?.name || 'Customer',
+            name: r.user?.name || r.guestName || 'Customer',
             review: r.comment,
-            image: (r.images && r.images.length > 0) ? r.images[0] 
-                   : (r.product?.images?.[0] || r.product?.image || fallbackStories[0].image)
+            image: r.user?.avatar || '' // Google account avatar if logged in
           }));
           
           if (formatted.length < 3) {
@@ -58,17 +111,40 @@ export default function CustomerStories() {
     fetchReviews();
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newStory.name && newStory.review) {
-      const storyToAdd = {
-        ...newStory,
-        image: '/images/placeholder.jpg',
-        isNew: true
-      };
-      setStories([storyToAdd, ...stories]);
+      try {
+        const token = localStorage.getItem('soni_token');
+        const res = await fetch('http://localhost:5000/api/reviews', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            name: newStory.name,
+            comment: newStory.review
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          const storyToAdd = {
+            name: data.review.user?.name || data.review.guestName || newStory.name,
+            review: data.review.comment,
+            image: data.review.user?.avatar || '',
+            isNew: true
+          };
+          setStories(prev => [storyToAdd, ...prev]);
+        }
+      } catch (err) {
+        console.error('Failed to submit review:', err);
+      }
+      
       setNewStory({ name: '', review: '' });
       setIsModalOpen(false);
+      setCurrentIndex(0);
       
       // Smooth scroll to top of stories to see the new one
       sectionRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -120,7 +196,7 @@ export default function CustomerStories() {
       <div className="container-premium px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="section-header text-center mb-20 max-w-3xl mx-auto">
+        <div className="section-header text-center mb-16 max-w-3xl mx-auto">
           <div className="flex items-center justify-center gap-3 mb-4">
              <Star className="w-4 h-4 text-gold fill-gold" />
              <Star className="w-4 h-4 text-gold fill-gold" />
@@ -136,42 +212,100 @@ export default function CustomerStories() {
           </p>
         </div>
 
-        {/* Stories Grid */}
-        <div ref={cardsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-16 pb-20">
-          {stories.map((story, i) => (
+        {/* Stories Slider Wrapper */}
+        <div className="relative max-w-7xl mx-auto px-2 sm:px-12 mb-16">
+          {/* Navigation Buttons */}
+          {stories.length > visibleCards && (
+            <>
+              <button 
+                onClick={handlePrev}
+                disabled={currentIndex === 0}
+                className="absolute -left-2 sm:left-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 bg-white rounded-full flex items-center justify-center shadow-md border border-gold/10 text-charcoal disabled:opacity-30 disabled:pointer-events-none hover:bg-gold hover:text-white transition-all duration-300"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button 
+                onClick={handleNext}
+                disabled={currentIndex >= maxIndex}
+                className="absolute -right-2 sm:right-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 bg-white rounded-full flex items-center justify-center shadow-md border border-gold/10 text-charcoal disabled:opacity-30 disabled:pointer-events-none hover:bg-gold hover:text-white transition-all duration-300"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </>
+          )}
+
+          {/* Slide Window */}
+          <div className="overflow-hidden py-10 px-2">
             <div 
-              key={i} 
-              className={`story-card relative bg-white rounded-3xl p-8 shadow-premium transition-all duration-500 hover:shadow-2xl border border-charcoal/5 ${
-                story.isNew ? 'ring-2 ring-gold ring-offset-4' : ''
-              }`}
+              ref={cardsRef}
+              className="flex transition-transform duration-500 ease-out"
+              style={{ 
+                transform: `translateX(-${currentIndex * (100 / visibleCards)}%)`,
+              }}
             >
-              <div className="flex justify-center mb-6">
-                 <Heart className="w-8 h-8 text-gold/20" />
-              </div>
+              {stories.map((story, i) => (
+                <div 
+                  key={i} 
+                  className="w-full md:w-1/2 lg:w-1/3 flex-shrink-0 px-4"
+                >
+                  <div 
+                    className={`story-card h-full relative bg-white rounded-3xl p-8 shadow-premium transition-all duration-500 hover:shadow-2xl border border-charcoal/5 pb-16 ${
+                      story.isNew ? 'ring-2 ring-gold ring-offset-4' : ''
+                    }`}
+                  >
+                    <div className="flex justify-center mb-6">
+                       <Heart className="w-8 h-8 text-gold/20" />
+                    </div>
 
-              <h3 className="text-center font-serif text-2xl text-charcoal mb-4">
-                {story.name}
-              </h3>
-              
-              <div className="relative">
-                <span className="absolute -left-2 -top-4 text-6xl text-gold/10 font-serif">“</span>
-                <p className="text-center text-warm-gray text-base leading-[1.8] italic mb-8 relative z-10">
-                  {story.review}
-                </p>
-                <span className="absolute -right-2 -bottom-8 text-6xl text-gold/10 font-serif">”</span>
-              </div>
+                    <h3 className="text-center font-serif text-2xl text-charcoal mb-4">
+                      {story.name}
+                    </h3>
+                    
+                    <div className="relative">
+                      <span className="absolute -left-2 -top-4 text-6xl text-gold/10 font-serif">“</span>
+                      <p className="text-center text-warm-gray text-base leading-[1.8] italic mb-8 relative z-10">
+                        {story.review}
+                      </p>
+                      <span className="absolute -right-2 -bottom-8 text-6xl text-gold/10 font-serif">”</span>
+                    </div>
 
-              {/* Overlapping circular image at the bottom */}
-              <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full border-4 border-white overflow-hidden shadow-xl bg-white group">
-                <img 
-                  src={story.image} 
-                  alt={`${story.name} purchase`} 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-125"
-                  onError={(e) => { e.currentTarget.src = '/images/placeholder.jpg' }}
-                />
-              </div>
+                    {/* Play Store style initials/avatar overlapping circle */}
+                    <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full border-4 border-white overflow-hidden shadow-xl bg-white flex items-center justify-center z-10">
+                      {story.image ? (
+                        <img 
+                          src={story.image} 
+                          alt={`${story.name} purchase`} 
+                          className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                          onError={(e) => { 
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <div className={`w-full h-full flex items-center justify-center text-2xl font-bold uppercase tracking-wider ${getAvatarColor(story.name)}`}>
+                          {getInitials(story.name)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
+
+          {/* Dots Indicator */}
+          {stories.length > visibleCards && (
+            <div className="flex justify-center gap-2 mt-4">
+              {Array.from({ length: maxIndex + 1 }).map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setCurrentIndex(idx)}
+                  className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                    currentIndex === idx ? 'bg-gold w-6' : 'bg-gold/30 hover:bg-gold/50'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Call to Action */}

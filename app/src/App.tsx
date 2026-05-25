@@ -20,6 +20,8 @@ import CartDrawer from './sections/CartDrawer';
 import WishlistDrawer from './sections/WishlistDrawer';
 import CustomizationPage from './sections/CustomizationPage';
 import AccountPage from './sections/AccountPage';
+import MayshaSilverSection from './sections/MayshaSilverSection';
+
 import { CartProvider, useCart } from './context/CartContext';
 
 import { WishlistProvider, useWishlist } from './context/WishlistContext';
@@ -27,7 +29,7 @@ import { AuthProvider } from './context/AuthContext';
 import AdminLayout from './admin/AdminLayout';
 
 function AppContent() {
-  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'corporate' | 'customization' | 'gifting' | 'account'>('home');
+  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'corporate' | 'customization' | 'gifting' | 'account' | 'maysha'>('home');
   const [accountTab, setAccountTab] = useState<'profile' | 'orders' | 'addresses' | 'track' | 'goldcoins'>('profile');
 
   const [previousPage, setPreviousPage] = useState<'home' | 'shop'>('home');
@@ -142,7 +144,20 @@ function AppContent() {
             onProductClick={handleProductClick}
             onHomeClick={handleHomeClick}
             initialFilter={shopFilter}
+            onMayshaClick={() => {
+              window.scrollTo(0, 0);
+              setCurrentPage('maysha');
+            }}
           />
+        )}
+
+        {currentPage === 'maysha' && (
+          <div className="pt-20">
+            <MayshaSilverSection
+              onProductClick={handleProductClick}
+              onShopClick={handleShopClick}
+            />
+          </div>
         )}
 
         {currentPage === 'product' && selectedProduct && (

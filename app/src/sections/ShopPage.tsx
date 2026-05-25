@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 interface ShopPageProps {
   onProductClick: (product: any) => void;
   onHomeClick: () => void;
+  onMayshaClick?: () => void;
   initialFilter?: { category?: string; subcategory?: string; priceRange?: [number, number]; gender?: string; search?: string; newArrivals?: boolean } | null;
 }
 
@@ -267,7 +268,7 @@ const allProducts = [
   )
 ];
 
-export default function ShopPage({ onProductClick, onHomeClick, initialFilter }: ShopPageProps) {
+export default function ShopPage({ onProductClick, onHomeClick, onMayshaClick, initialFilter }: ShopPageProps) {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
@@ -407,8 +408,9 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
 
     // Metal Filter
     if (activeFilters.metal.length > 0) {
-      const normalizedProductMetal = product.metal === 'Silver 925' ? '925 Silver' : product.metal;
-      if (!activeFilters.metal.includes(normalizedProductMetal)) return false;
+      const normalizedProductMetal = product.metal === 'Silver 925' ? '925 Silver' : (product.metal || '');
+      const hasMetalMatch = activeFilters.metal.some(activeMetal => normalizedProductMetal.includes(activeMetal));
+      if (!hasMetalMatch) return false;
     }
 
     // Exclude Maysha from traditional Silver browsing unless explicitly selected
@@ -521,23 +523,18 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
 
               <div className="w-[1px] h-12 bg-gold/20 hidden sm:block"></div>
 
-              {/* Maysha Option */}
+              {/* Maysha Option (Premium Sub-brand Styling) */}
               <button 
-                onClick={() => { setSilverSubLevel('top'); setActiveFilters(prev => ({ ...prev, subcategory: 'Maysha 92.5 Premium Silver' })); }}
+                onClick={() => onMayshaClick && onMayshaClick()}
                 className="flex items-center gap-4 lg:gap-6 group"
               >
-                <div className={`w-16 h-16 lg:w-24 lg:h-24 rounded-full flex items-center justify-center transition-all duration-500 shadow-premium ${
-                  activeFilters.subcategory === 'Maysha 92.5 Premium Silver' 
-                  ? 'bg-gold text-white scale-110 shadow-xl' 
-                  : 'bg-white border border-gold/20 text-gold group-hover:scale-110 group-hover:bg-gold group-hover:text-white'
-                }`}>
-                  <Sparkles className="w-8 h-8 lg:w-10 lg:h-10" />
+                <div className="w-16 h-16 lg:w-24 lg:h-24 rounded-full flex items-center justify-center transition-all duration-500 shadow-premium maysha-gradient-border relative overflow-hidden group-hover:scale-110" style={{ background: 'rgba(184,169,212,0.05)' }}>
+                  <div className="absolute inset-0 maysha-aurora-bg opacity-30 group-hover:opacity-60 transition-opacity"></div>
+                  <Sparkles className="w-8 h-8 lg:w-10 lg:h-10 relative z-10" style={{ color: '#B8A9D4' }} />
                 </div>
                 <div className="text-left">
-                  <span className={`block text-[12px] lg:text-[14px] font-black uppercase tracking-[0.2em] transition-colors ${
-                    activeFilters.subcategory === 'Maysha 92.5 Premium Silver' ? 'text-gold' : 'text-charcoal'
-                  }`}>Maysha</span>
-                  <span className="text-[9px] text-gold/60 uppercase tracking-widest font-bold">Premium 92.5</span>
+                  <span className="block text-[12px] lg:text-[14px] font-black uppercase tracking-[0.2em] transition-colors maysha-shimmer-text">Maysha</span>
+                  <span className="text-[9px] text-[#B8A9D4] uppercase tracking-widest font-bold">The Luxury Label</span>
                 </div>
               </button>
             </div>
@@ -722,6 +719,11 @@ export default function ShopPage({ onProductClick, onHomeClick, initialFilter }:
                 <div key={product.id} className="group flex flex-col h-full">
                   <div onClick={() => onProductClick(product)} className="relative aspect-[4/5] rounded-xl overflow-hidden mb-4 bg-white shadow-premium cursor-pointer shrink-0">
                     <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    {product.badge && (
+                      <span className="absolute top-3 left-3 bg-gold text-charcoal text-[8px] font-black uppercase tracking-widest px-2.5 py-1 rounded shadow-md z-10">
+                        {product.badge}
+                      </span>
+                    )}
                     <button onClick={(e) => { e.stopPropagation(); toggleWishlist(product); }} className={`absolute bottom-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all ${isInWishlist(product.id) ? 'bg-gold text-white' : 'bg-white text-charcoal opacity-0 group-hover:opacity-100'}`}><Heart className={`w-4 h-4 ${isInWishlist(product.id) ? 'fill-current' : ''}`} /></button>
                   </div>
                   <div className="flex flex-col flex-grow">

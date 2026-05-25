@@ -167,7 +167,11 @@ export default function Orders() {
                                             </div>
                                             <div>
                                                 <p className="text-sm font-medium">{item.product?.name || 'Jewelry Piece'}</p>
-                                                <p className="text-xs text-warm-gray">Qty: {item.quantity}</p>
+                                                <p className="text-xs text-warm-gray">
+                                                    Qty: {item.quantity}
+                                                    {item.metal && item.metal !== 'N/A' && <> · <span className="text-gold font-semibold">{item.metal}</span></>}
+                                                    {item.size && item.size !== 'N/A' && <> · Size: <span className="font-semibold">{item.size}</span></>}
+                                                </p>
                                             </div>
                                         </div>
                                         <p className="font-bold">₹{(item.price * item.quantity).toLocaleString()}</p>

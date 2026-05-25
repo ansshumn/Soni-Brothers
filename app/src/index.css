@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Josefin+Sans:wght@100;200;300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -294,4 +294,133 @@
 .animate-pulse-subtle {
   animation: pulse-subtle 4s ease-in-out infinite;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   MAYSHA — Sub-brand Design System
+   A distinct platinum/silver aesthetic identity
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --maysha-platinum: #E8E4EC;
+  --maysha-silver: #C0C0C8;
+  --maysha-pearl: #F5F3F7;
+  --maysha-deep: #1A1520;
+  --maysha-accent: #B8A9D4;
+  --maysha-rose: #D4A9B8;
+  --maysha-frost: rgba(255, 255, 255, 0.06);
+  --maysha-glow: rgba(184, 169, 212, 0.15);
+}
+
+/* Maysha Typography */
+.font-maysha-display {
+  font-family: 'Playfair Display', serif;
+}
+
+.font-maysha-body {
+  font-family: 'Josefin Sans', sans-serif;
+}
+
+/* Maysha Shimmer Animation */
+@keyframes maysha-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes maysha-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(0.5deg); }
+  75% { transform: translateY(4px) rotate(-0.5deg); }
+}
+
+@keyframes maysha-glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(184, 169, 212, 0.1), 0 0 60px rgba(184, 169, 212, 0.05); }
+  50% { box-shadow: 0 0 30px rgba(184, 169, 212, 0.2), 0 0 80px rgba(184, 169, 212, 0.1); }
+}
+
+@keyframes maysha-aurora {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes maysha-reveal {
+  0% { clip-path: inset(0 100% 0 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes maysha-line-draw {
+  0% { width: 0; }
+  100% { width: 100%; }
+}
+
+@keyframes maysha-text-reveal {
+  0% { opacity: 0; letter-spacing: 0.8em; filter: blur(4px); }
+  100% { opacity: 1; letter-spacing: 0.35em; filter: blur(0); }
+}
+
+.maysha-shimmer-text {
+  background: linear-gradient(
+    120deg,
+    var(--maysha-silver) 0%,
+    #fff 25%,
+    var(--maysha-accent) 50%,
+    #fff 75%,
+    var(--maysha-silver) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: maysha-shimmer 4s linear infinite;
+}
+
+.maysha-card-glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.maysha-card-glass:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(184, 169, 212, 0.2);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 40px rgba(184, 169, 212, 0.08);
+  transform: translateY(-8px);
+}
+
+.maysha-badge {
+  background: linear-gradient(135deg, var(--maysha-accent), var(--maysha-rose));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.maysha-gradient-border {
+  position: relative;
+}
+
+.maysha-gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--maysha-accent), transparent, var(--maysha-rose));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.maysha-aurora-bg {
+  background: linear-gradient(-45deg, 
+    rgba(184, 169, 212, 0.08), 
+    rgba(212, 169, 184, 0.05), 
+    rgba(192, 192, 200, 0.08), 
+    rgba(184, 169, 212, 0.05)
+  );
+  background-size: 400% 400%;
+  animation: maysha-aurora 15s ease infinite;
+}
+
 

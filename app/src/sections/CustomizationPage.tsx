@@ -54,7 +54,7 @@ const materials = [
         label: 'Diamond', 
         color: 'from-[#E0E5EC] via-[#FFFFFF] to-[#E0E5EC]', 
         price: 85000,
-        image: 'https://images.unsplash.com/photo-1605100804763-247f67b2548e?q=80&w=1000&auto=format&fit=crop'
+        image: '/images/onegram_cz_diamond_01.jpg'
     },
 ];
 
