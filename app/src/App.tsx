@@ -43,6 +43,8 @@ function AppContent() {
   const { cartItems } = useCart();
   const { wishlistItems } = useWishlist();
 
+  const isMayshaTheme = currentPage === 'maysha' || (currentPage === 'product' && selectedProduct?.subcategory === 'Maysha 92.5 Premium Silver');
+
   useEffect(() => {
     window.scrollTo(0, 0);
     
@@ -69,6 +71,12 @@ function AppContent() {
   };
 
   const handleShopClick = (category?: string, subcategory?: string, priceRange?: [number, number], gender?: string, search?: string, newArrivals?: boolean) => {
+    if (category === 'Silver' && subcategory === 'Maysha 92.5 Premium Silver') {
+      window.scrollTo(0, 0);
+      setCurrentPage('maysha');
+      return;
+    }
+    
     if (category || subcategory || priceRange || gender || search || newArrivals) {
       setShopFilter({ category, subcategory, priceRange, gender, search, newArrivals });
     } else {
@@ -164,6 +172,7 @@ function AppContent() {
           <ProductDetail
             product={selectedProduct}
             onBack={() => setCurrentPage(previousPage)}
+            isMaysha={isMayshaTheme}
           />
         )}
 
@@ -242,6 +251,7 @@ function AppContent() {
         onClose={() => setIsCartOpen(false)}
         onProductClick={handleProductClick}
         onShopClick={handleShopClick}
+        theme={isMayshaTheme ? 'maysha' : 'default'}
       />
 
       {/* Wishlist Drawer Overlay & Drawer */}
@@ -250,6 +260,7 @@ function AppContent() {
         onClose={() => setIsWishlistOpen(false)}
         onProductClick={handleProductClick}
         onShopClick={handleShopClick}
+        theme={isMayshaTheme ? 'maysha' : 'default'}
       />
 
       {/* Footer */}

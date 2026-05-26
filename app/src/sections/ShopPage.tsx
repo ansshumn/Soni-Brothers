@@ -496,52 +496,12 @@ export default function ShopPage({ onProductClick, onHomeClick, onMayshaClick, i
           </div>
         </div>
 
-        {/* Sub-category Navigation for Silver (Two-Level) */}
+        {/* Sub-category Navigation for Silver */}
         {isSilverCategory && (
           <div className="mb-16 space-y-12">
-            {/* Level 1: Primary Options (Always Visible) */}
-            <div className="flex flex-wrap items-center justify-center gap-8 lg:gap-16 py-8 bg-white/50 rounded-[3rem] border border-gold/10 shadow-premium">
-              {/* Silver Option */}
-              <button 
-                onClick={() => { setSilverSubLevel('detailed'); setActiveFilters(prev => ({ ...prev, subcategory: '' })); }}
-                className="flex items-center gap-4 lg:gap-6 group"
-              >
-                <div className={`w-16 h-16 lg:w-24 lg:h-24 rounded-full flex items-center justify-center transition-all duration-500 shadow-premium ${
-                  silverSubLevel === 'detailed' && activeFilters.subcategory !== 'Maysha 92.5 Premium Silver'
-                  ? 'bg-gold text-white scale-110 shadow-xl' 
-                  : 'bg-white border border-gold/20 text-gold group-hover:scale-110 group-hover:bg-gold group-hover:text-white'
-                }`}>
-                  <Sparkles className="w-8 h-8 lg:w-10 lg:h-10" />
-                </div>
-                <div className="text-left">
-                  <span className={`block text-[12px] lg:text-[14px] font-black uppercase tracking-[0.2em] transition-colors ${
-                    silverSubLevel === 'detailed' && activeFilters.subcategory !== 'Maysha 92.5 Premium Silver' ? 'text-gold' : 'text-charcoal'
-                  }`}>Silver</span>
-                  <span className="text-[9px] text-charcoal/40 uppercase tracking-widest font-bold">Traditional</span>
-                </div>
-              </button>
-
-              <div className="w-[1px] h-12 bg-gold/20 hidden sm:block"></div>
-
-              {/* Maysha Option (Premium Sub-brand Styling) */}
-              <button 
-                onClick={() => onMayshaClick && onMayshaClick()}
-                className="flex items-center gap-4 lg:gap-6 group"
-              >
-                <div className="w-16 h-16 lg:w-24 lg:h-24 rounded-full flex items-center justify-center transition-all duration-500 shadow-premium maysha-gradient-border relative overflow-hidden group-hover:scale-110" style={{ background: 'rgba(184,169,212,0.05)' }}>
-                  <div className="absolute inset-0 maysha-aurora-bg opacity-30 group-hover:opacity-60 transition-opacity"></div>
-                  <Sparkles className="w-8 h-8 lg:w-10 lg:h-10 relative z-10" style={{ color: '#B8A9D4' }} />
-                </div>
-                <div className="text-left">
-                  <span className="block text-[12px] lg:text-[14px] font-black uppercase tracking-[0.2em] transition-colors maysha-shimmer-text">Maysha</span>
-                  <span className="text-[9px] text-[#B8A9D4] uppercase tracking-widest font-bold">The Luxury Label</span>
-                </div>
-              </button>
-            </div>
-
-            {/* Level 2: Detailed Subcategories (Only for Silver) */}
-            {silverSubLevel === 'detailed' && activeFilters.subcategory !== 'Maysha 92.5 Premium Silver' && (
-              <div className="animate-in fade-in slide-in-from-top-4 duration-500 pt-4 border-t border-gold/5">
+            {/* Detailed Subcategories (Only for Silver) */}
+            {activeFilters.subcategory !== 'Maysha 92.5 Premium Silver' && (
+              <div className="animate-in fade-in slide-in-from-top-4 duration-500 pt-4">
                 <div className="flex gap-6 lg:gap-10 overflow-x-auto pb-6 scrollbar-hide">
                   {[
                     { label: 'All Silver', sub: '' },

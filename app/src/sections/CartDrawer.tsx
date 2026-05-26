@@ -10,9 +10,10 @@ interface CartDrawerProps {
   onClose: () => void;
   onProductClick: (product: any) => void;
   onShopClick?: () => void;
+  theme?: 'default' | 'maysha';
 }
 
-export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClick }: CartDrawerProps) {
+export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClick, theme }: CartDrawerProps) {
   const { cartItems, removeFromCart, updateQuantity, updateItem, cartTotal, cartCount, clearCart } = useCart();
   const { user, token, isAuthenticated } = useAuth();
   const [couponCode, setCouponCode] = useState('');
@@ -116,30 +117,50 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
   const discountAmount = appliedCoupon?.discountAmount || 0;
   const finalTotal = Math.max(0, cartTotal - discountAmount + giftCharge + shipping + tax);
 
+  const isMaysha = theme === 'maysha';
+  const t = {
+    bg: isMaysha ? 'bg-[#1A1520]' : 'bg-white',
+    textMain: isMaysha ? 'text-white' : 'text-charcoal',
+    textAccent: isMaysha ? 'text-[#B8A9D4]' : 'text-gold',
+    textMuted: isMaysha ? 'text-white/50' : 'text-warm-gray',
+    borderLight: isMaysha ? 'border-white/10' : 'border-light-gray/20',
+    borderStrong: isMaysha ? 'border-white/20' : 'border-gold/10',
+    iconBg: isMaysha ? 'bg-[#B8A9D4]/10' : 'bg-gold/10',
+    cardBg: isMaysha ? 'bg-white/5' : 'bg-ivory',
+    inputBg: isMaysha ? 'bg-[#0D0A12]' : 'bg-white',
+    btnPrimary: isMaysha 
+      ? 'bg-gradient-to-r from-[#B8A9D4] to-[#D4A9B8] text-[#1A1520] hover:shadow-[0_8px_30px_rgba(184,169,212,0.3)] transition-all border-0'
+      : 'bg-gold hover:bg-gold-dark text-white border-0 transition-all',
+    btnOutline: isMaysha
+      ? 'border-2 border-[#B8A9D4] text-[#B8A9D4] hover:bg-[#B8A9D4] hover:text-[#1A1520] transition-all'
+      : 'border-2 border-gold text-gold hover:bg-gold hover:text-white transition-all',
+    offerBg: isMaysha ? 'bg-[#0D0A12] hover:border-[#B8A9D4]/30' : 'bg-white hover:border-gold/30',
+  };
+
   if (!isOpen) return null;
 
   return (
     <>
       <div
-        className="fixed inset-0 bg-charcoal/60 backdrop-blur-sm z-50 transition-opacity"
+        className={`fixed inset-0 ${isMaysha ? 'bg-[#0D0A12]/80' : 'bg-charcoal/60'} backdrop-blur-sm z-50 transition-opacity`}
         onClick={onClose}
       />
 
-      <div className="fixed right-0 top-0 h-full w-full max-w-md bg-white z-50 flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
+      <div className={`fixed right-0 top-0 h-full w-full max-w-md ${t.bg} z-50 flex flex-col shadow-2xl animate-in slide-in-from-right duration-300`}>
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-light-gray/20">
+        <div className={`flex items-center justify-between p-6 border-b ${t.borderLight}`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gold/10 rounded-full flex items-center justify-center">
-              <ShoppingBag className="w-5 h-5 text-gold" />
+            <div className={`w-10 h-10 ${t.iconBg} rounded-full flex items-center justify-center`}>
+              <ShoppingBag className={`w-5 h-5 ${t.textAccent}`} />
             </div>
             <div>
-              <h2 className="font-serif text-xl text-charcoal leading-none">Your Bag</h2>
-              <span className="text-warm-gray text-[10px] font-black uppercase tracking-widest mt-1 block">
+              <h2 className={`font-serif text-xl ${t.textMain} leading-none`}>Your Bag</h2>
+              <span className={`${t.textMuted} text-[10px] font-black uppercase tracking-widest mt-1 block`}>
                 {cartCount} items selected
               </span>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-warm-gray hover:text-charcoal transition-colors">
+          <button onClick={onClose} className={`p-2 ${t.textMuted} hover:${t.textMain} transition-colors`}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -148,16 +169,16 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
         <div className="flex-1 overflow-auto p-6 scrollbar-hide">
           {cartItems.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-10">
-              <div className="w-24 h-24 bg-ivory rounded-full flex items-center justify-center mb-6">
-                <ShoppingBag className="w-10 h-10 text-gold/30" />
+              <div className={`w-24 h-24 ${t.cardBg} rounded-full flex items-center justify-center mb-6`}>
+                <ShoppingBag className={`w-10 h-10 ${t.textAccent} opacity-50`} />
               </div>
-              <p className="text-charcoal font-serif text-2xl mb-2">Your bag is empty</p>
+              <p className={`${t.textMain} font-serif text-2xl mb-2`}>Your bag is empty</p>
               <button
                 onClick={() => {
                   if (onShopClick) onShopClick();
                   onClose();
                 }}
-                className="w-full py-4 border-2 border-gold text-gold rounded-full font-bold tracking-widest hover:bg-gold hover:text-white transition-all"
+                className={`w-full py-4 ${t.btnOutline} rounded-full font-bold tracking-widest`}
               >
                 START SHOPPING
               </button>
@@ -165,10 +186,10 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
           ) : (
             <div className="space-y-6">
               {cartItems.map((item) => (
-                <div key={item.id} className="group flex gap-4 pb-6 border-b border-light-gray/10">
+                <div key={item.id} className={`group flex gap-4 pb-6 border-b ${t.borderLight}`}>
                   <div 
                     onClick={() => { onProductClick(item); onClose(); }}
-                    className="w-24 h-24 bg-ivory rounded-2xl overflow-hidden flex-shrink-0 shadow-sm transition-transform group-hover:scale-105 cursor-pointer"
+                    className={`w-24 h-24 ${t.cardBg} rounded-2xl overflow-hidden flex-shrink-0 shadow-sm transition-transform group-hover:scale-105 cursor-pointer border ${t.borderLight}`}
                   >
                     <img 
                       src={item.image} 
@@ -184,25 +205,25 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
                       <div className="flex items-start justify-between mb-1">
                         <h3 
                           onClick={() => { onProductClick(item); onClose(); }}
-                          className="text-charcoal text-sm font-bold font-serif group-hover:text-gold transition-colors cursor-pointer"
+                          className={`${t.textMain} text-sm font-bold font-serif hover:${t.textAccent} transition-colors cursor-pointer`}
                         >
                           {item.name}
                         </h3>
                         <button
                           onClick={() => removeFromCart(item.id)}
-                          className="text-warm-gray hover:text-red-500 transition-colors bg-white shadow-sm rounded-full p-1 opacity-0 group-hover:opacity-100"
+                          className={`${t.textMuted} hover:text-red-500 transition-colors ${t.bg} shadow-sm rounded-full p-1 opacity-0 group-hover:opacity-100 border ${t.borderLight}`}
                         >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
                       
                       <div className="flex items-center gap-4 mt-2">
-                         <div className="flex items-center gap-3 bg-ivory/50 px-3 py-1 rounded-full border border-gold/5">
-                            <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="text-gold hover:scale-110 transition-transform"><Minus className="w-3 h-3" /></button>
-                            <span className="text-xs font-bold w-4 text-center">{item.quantity}</span>
-                            <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="text-gold hover:scale-110 transition-transform"><Plus className="w-3 h-3" /></button>
+                         <div className={`flex items-center gap-3 ${t.cardBg} px-3 py-1 rounded-full border ${t.borderLight}`}>
+                            <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className={`${t.textAccent} hover:scale-110 transition-transform`}><Minus className="w-3 h-3" /></button>
+                            <span className={`text-xs font-bold w-4 text-center ${t.textMain}`}>{item.quantity}</span>
+                            <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className={`${t.textAccent} hover:scale-110 transition-transform`}><Plus className="w-3 h-3" /></button>
                          </div>
-                         <span className="text-sm font-bold text-charcoal">₹{(item.price * item.quantity).toLocaleString()}</span>
+                         <span className={`text-sm font-bold ${t.textMain}`}>₹{(item.price * item.quantity).toLocaleString()}</span>
                       </div>
                     </div>
                   </div>
@@ -211,10 +232,10 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
 
               {/* Offers & Gift Wrap */}
               <div className="pt-6 space-y-4">
-                <div className="bg-ivory/30 rounded-2xl p-6 border border-gold/5">
+                <div className={`${t.cardBg} rounded-2xl p-6 border ${t.borderLight}`}>
                   <div className="flex items-center gap-3 mb-4">
-                    <Ticket className="w-4 h-4 text-gold" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-charcoal">Apply Coupons</span>
+                    <Ticket className={`w-4 h-4 ${t.textAccent}`} />
+                    <span className={`text-[10px] font-black uppercase tracking-widest ${t.textMain}`}>Apply Coupons</span>
                   </div>
                   
                   <div className="flex gap-2">
@@ -227,12 +248,12 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
                           setCouponError('');
                         }}
                         placeholder="ENTER CODE"
-                        className="w-full bg-white border border-gold/10 rounded-full py-2.5 px-4 text-[10px] font-bold tracking-widest focus:ring-1 focus:ring-gold/30 uppercase"
+                        className={`w-full ${t.inputBg} border ${t.borderStrong} rounded-full py-2.5 px-4 text-[10px] font-bold tracking-widest focus:ring-1 ${isMaysha ? 'focus:ring-[#B8A9D4]/50' : 'focus:ring-gold/30'} uppercase ${t.textMain}`}
                       />
                       {appliedCoupon && (
                         <button 
                           onClick={handleRemoveCoupon}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-red-500 hover:text-red-600 underline"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-red-500 hover:text-red-400 underline"
                         >
                           REMOVE
                         </button>
@@ -242,7 +263,7 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
                       <button
                         onClick={() => handleApplyCoupon()}
                         disabled={couponLoading}
-                        className="px-6 py-2.5 bg-charcoal text-white rounded-full text-xs font-bold hover:bg-gold transition-all shadow-md disabled:opacity-50"
+                        className={`px-6 py-2.5 ${t.textMain} ${t.iconBg} border ${t.borderStrong} rounded-full text-xs font-bold hover:scale-105 transition-all disabled:opacity-50`}
                       >
                         {couponLoading ? '...' : 'APPLY'}
                       </button>
@@ -254,8 +275,8 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
 
                   {/* Available Offers Section */}
                   {availableOffers.length > 0 && (
-                    <div className="mt-6 pt-6 border-t border-gold/10">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-warm-gray mb-4">Available Offers</h4>
+                    <div className={`mt-6 pt-6 border-t ${t.borderLight}`}>
+                      <h4 className={`text-[10px] font-black uppercase tracking-widest ${t.textMuted} mb-4`}>Available Offers</h4>
                       <div className="space-y-3">
                         {availableOffers.map((offer) => (
                           <div 
@@ -264,14 +285,14 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
                               setCouponCode(offer.code);
                               handleApplyCoupon(offer.code);
                             }}
-                            className="group cursor-pointer p-3 bg-white border border-gold/10 rounded-xl hover:border-gold/30 transition-all active:scale-[0.98]"
+                            className={`group cursor-pointer p-3 ${t.offerBg} border ${t.borderStrong} rounded-xl transition-all active:scale-[0.98]`}
                           >
                             <div className="flex items-center justify-between mb-1">
-                              <span className="bg-gold/10 text-gold text-[10px] font-black px-2 py-0.5 rounded uppercase">{offer.code}</span>
-                              <span className="text-[10px] font-bold text-gold uppercase tracking-tighter">Apply</span>
+                              <span className={`${t.iconBg} ${t.textAccent} text-[10px] font-black px-2 py-0.5 rounded uppercase`}>{offer.code}</span>
+                              <span className={`text-[10px] font-bold ${t.textAccent} uppercase tracking-tighter`}>Apply</span>
                             </div>
-                            <p className="text-[11px] font-bold text-charcoal">{offer.title}</p>
-                            <p className="text-[10px] text-warm-gray">{offer.description}</p>
+                            <p className={`text-[11px] font-bold ${t.textMain}`}>{offer.title}</p>
+                            <p className={`text-[10px] ${t.textMuted}`}>{offer.description}</p>
                           </div>
                         ))}
                       </div>
@@ -279,21 +300,21 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
                   )}
                 </div>
 
-                <label className="flex items-center justify-between p-4 bg-gold/5 rounded-2xl border border-gold/10 cursor-pointer group">
+                <label className={`flex items-center justify-between p-4 ${t.iconBg} rounded-2xl border ${t.borderStrong} cursor-pointer group`}>
                   <div className="flex items-center gap-3">
-                    <Gift className="w-4 h-4 text-gold" />
+                    <Gift className={`w-4 h-4 ${t.textAccent}`} />
                     <div>
-                      <span className="text-charcoal text-xs font-bold block leading-none">Premium Gifting</span>
-                      <span className="text-warm-gray text-[10px] mt-1 block">Luxury packaging & note</span>
+                      <span className={`${t.textMain} text-xs font-bold block leading-none`}>Premium Gifting</span>
+                      <span className={`${t.textMuted} text-[10px] mt-1 block`}>Luxury packaging & note</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-gold font-bold text-xs">+₹500</span>
+                    <span className={`${t.textAccent} font-bold text-xs`}>+₹500</span>
                     <input
                       type="checkbox"
                       checked={giftWrapEnabled}
                       onChange={(e) => setGiftWrapEnabled(e.target.checked)}
-                      className="w-5 h-5 accent-gold cursor-pointer"
+                      className={`w-5 h-5 cursor-pointer ${isMaysha ? 'accent-[#B8A9D4]' : 'accent-gold'}`}
                     />
                   </div>
                 </label>
@@ -304,30 +325,30 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
 
         {/* Footer */}
         {cartItems.length > 0 && (
-          <div className="p-8 border-t border-light-gray/20 bg-white space-y-6">
+          <div className={`p-8 border-t ${t.borderLight} ${t.bg} space-y-6`}>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-warm-gray text-xs font-medium uppercase tracking-widest">Bag Subtotal</span>
-                <span className="text-charcoal font-bold">₹{cartTotal.toLocaleString()}</span>
+                <span className={`${t.textMuted} text-xs font-medium uppercase tracking-widest`}>Bag Subtotal</span>
+                <span className={`${t.textMain} font-bold`}>₹{cartTotal.toLocaleString()}</span>
               </div>
               {giftWrapEnabled && (
                 <div className="flex justify-between items-center">
-                  <span className="text-warm-gray text-xs font-medium uppercase tracking-widest">Gift Packaging</span>
-                  <span className="text-charcoal font-bold">₹500</span>
+                  <span className={`${t.textMuted} text-xs font-medium uppercase tracking-widest`}>Gift Packaging</span>
+                  <span className={`${t.textMain} font-bold`}>₹500</span>
                 </div>
               )}
               {appliedCoupon && (
-                <div className="flex justify-between items-center text-green-600">
+                <div className="flex justify-between items-center text-green-500">
                   <span className="text-xs uppercase tracking-widest">Coupon Applied ({appliedCoupon.code})</span>
                   <span className="font-bold">-₹{appliedCoupon.discountAmount.toLocaleString()}</span>
                 </div>
               )}
               <div className="flex justify-between items-end pt-2">
                 <div>
-                  <span className="text-charcoal font-black text-xs uppercase tracking-widest block mb-1">Total Amount</span>
-                  <span className="text-warm-gray text-[10px]">inclusive of all taxes & GST</span>
+                  <span className={`${t.textMain} font-black text-xs uppercase tracking-widest block mb-1`}>Total Amount</span>
+                  <span className={`${t.textMuted} text-[10px]`}>inclusive of all taxes & GST</span>
                 </div>
-                <span className="text-gold text-3xl font-serif font-bold">
+                <span className={`${t.textAccent} text-3xl font-serif font-bold`}>
                   ₹{finalTotal.toLocaleString()}
                 </span>
               </div>
@@ -335,7 +356,7 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
 
             <button
               onClick={handleCheckout}
-              className="w-full bg-gold hover:bg-gold-dark text-white py-5 rounded-full font-bold tracking-widest shadow-xl"
+              className={`w-full ${t.btnPrimary} py-5 rounded-full font-bold tracking-widest shadow-xl uppercase`}
             >
               PROCEED TO CHECKOUT
             </button>

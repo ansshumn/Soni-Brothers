@@ -6,9 +6,10 @@ import { useWishlist } from '../context/WishlistContext';
 interface ProductDetailProps {
   product: any;
   onBack: () => void;
+  isMaysha?: boolean;
 }
 
-export default function ProductDetail({ product, onBack }: ProductDetailProps) {
+export default function ProductDetail({ product, onBack, isMaysha }: ProductDetailProps) {
   const [quantity, setQuantity] = useState(1);
   const [selectedMetal, setSelectedMetal] = useState('22K Gold');
   const [selectedSize, setSelectedSize] = useState('');
@@ -57,13 +58,40 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
     { id: 'shipping', label: 'Shipping' },
   ];
 
+  const t = {
+    bg: isMaysha ? 'text-white/95' : 'bg-cream text-charcoal',
+    textMain: isMaysha ? 'text-white/95' : 'text-charcoal',
+    textAccent: isMaysha ? 'text-[#B8A9D4]' : 'text-gold',
+    textMuted: isMaysha ? 'text-white/40' : 'text-warm-gray',
+    borderLight: isMaysha ? 'border-white/10' : 'border-light-gray',
+    cardBg: isMaysha ? 'bg-white/5 backdrop-blur-md border-white/10 border' : 'bg-white',
+    btnPrimary: isMaysha 
+      ? 'bg-gradient-to-r from-[#B8A9D4] to-[#D4A9B8] text-[#1A1520] hover:shadow-[0_8px_30px_rgba(184,169,212,0.3)] transition-all'
+      : 'btn-primary',
+    btnOutline: isMaysha
+      ? 'border border-[#B8A9D4]/30 text-[#B8A9D4] hover:bg-[#B8A9D4]/10 transition-all'
+      : 'btn-outline',
+    star: isMaysha ? 'text-[#B8A9D4]' : 'text-gold'
+  };
+
   return (
-    <div className="min-h-screen bg-cream pt-32 pb-20 px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
+    <div 
+      className={`min-h-screen ${t.bg} pt-32 pb-20 px-6 lg:px-8 relative`}
+      style={isMaysha ? { background: 'linear-gradient(180deg, #0D0A12 0%, #1A1520 30%, #15121C 70%, #0D0A12 100%)' } : {}}
+    >
+      {isMaysha && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full opacity-10"
+            style={{ background: 'radial-gradient(circle, rgba(184,169,212,0.3) 0%, transparent 70%)', filter: 'blur(80px)' }} />
+          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full opacity-10"
+            style={{ background: 'radial-gradient(circle, rgba(212,169,184,0.3) 0%, transparent 70%)', filter: 'blur(80px)' }} />
+        </div>
+      )}
+      <div className="max-w-7xl mx-auto relative z-10">
         {/* Breadcrumb */}
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-warm-gray hover:text-gold transition-colors mb-8"
+          className={`flex items-center gap-2 ${isMaysha ? 'text-white/40 hover:text-[#B8A9D4]' : 'text-warm-gray hover:text-gold'} transition-colors mb-8`}
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Shop
@@ -72,7 +100,7 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Product Images */}
           <div className="space-y-4">
-            <div className="aspect-square bg-white rounded-2xl overflow-hidden shadow-premium relative group">
+            <div className={`aspect-square ${t.cardBg} rounded-2xl overflow-hidden shadow-premium relative group`}>
               <img
                 src={product.images && product.images.length > 0 ? product.images[selectedImageIndex] : (product.image || product.images?.[0] || '/images/gold_necklace_1.jpg')}
                 alt={product.name}
@@ -86,7 +114,7 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                   <button
                     key={i}
                     onClick={() => setSelectedImageIndex(i)}
-                    className={`aspect-square rounded-xl overflow-hidden cursor-pointer transition-all border-2 ${selectedImageIndex === i ? 'border-gold shadow-md scale-95' : 'border-transparent hover:border-gold/30 hover:shadow-sm'}`}
+                    className={`aspect-square rounded-xl overflow-hidden cursor-pointer transition-all border-2 ${selectedImageIndex === i ? (isMaysha ? 'border-[#B8A9D4] shadow-md scale-95' : 'border-gold shadow-md scale-95') : `border-transparent ${isMaysha ? 'hover:border-[#B8A9D4]/30' : 'hover:border-gold/30'} hover:shadow-sm`}`}
                   >
                     <img
                       src={img}
@@ -103,28 +131,28 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
           <div>
             <div className="flex items-start justify-between mb-4">
               <div>
-                <p className="text-gold text-sm mb-2">{product.category}</p>
-                <h1 className="font-serif text-3xl lg:text-4xl text-charcoal mb-2">
+                <p className={`${t.textAccent} text-sm mb-2 font-medium tracking-widest uppercase`}>{product.category}</p>
+                <h1 className={`font-serif text-3xl lg:text-4xl ${t.textMain} mb-2`}>
                   {product.name}
                 </h1>
                 <div className="flex items-center gap-3">
-                  <div className="flex text-gold text-sm">
+                  <div className={`flex ${t.star} text-sm`}>
                     {'★'.repeat(Math.floor(product.rating || 4.5))}
                   </div>
-                  <span className="text-warm-gray text-sm">({product.isNewArrival ? 0 : (product.reviews || 0)} reviews)</span>
+                  <span className={`${t.textMuted} text-sm`}>({product.isNewArrival ? 0 : (product.reviews || 0)} reviews)</span>
                 </div>
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => toggleWishlist(product)}
                   className={`p-3 border rounded-full transition-colors ${isInWishlist(product.id)
-                    ? 'bg-gold border-gold text-white'
-                    : 'border-light-gray text-charcoal hover:border-gold hover:text-gold'
+                    ? (isMaysha ? 'bg-[#B8A9D4] border-[#B8A9D4] text-white' : 'bg-gold border-gold text-white')
+                    : `${t.borderLight} ${t.textMain} ${isMaysha ? 'hover:border-[#B8A9D4] hover:text-[#B8A9D4]' : 'hover:border-gold hover:text-gold'}`
                     }`}
                 >
                   <Heart className={`w-5 h-5 ${isInWishlist(product.id) ? 'fill-current' : ''}`} />
                 </button>
-                <button className="p-3 border border-light-gray rounded-full text-charcoal hover:border-gold hover:text-gold transition-colors">
+                <button className={`p-3 border ${t.borderLight} rounded-full ${t.textMain} ${isMaysha ? 'hover:border-[#B8A9D4] hover:text-[#B8A9D4]' : 'hover:border-gold hover:text-gold'} transition-colors`}>
                   <Share2 className="w-5 h-5" />
                 </button>
               </div>
@@ -132,11 +160,11 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
 
             {/* Price */}
             <div className="flex items-center gap-3 mb-6">
-              <span className="text-3xl text-gold font-medium">
+              <span className={`text-3xl ${t.textAccent} font-medium`}>
                 ₹{((Number(product.price) || 0) * quantity).toLocaleString()}
               </span>
               {product.originalPrice && (
-                <span className="text-warm-gray text-xl line-through">
+                <span className={`${t.textMuted} text-xl line-through`}>
                   ₹{((Number(product.originalPrice) || 0) * quantity).toLocaleString()}
                 </span>
               )}
@@ -144,15 +172,15 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
 
             {/* Metal Selection */}
             <div className="mb-6">
-              <label className="text-charcoal text-sm font-medium mb-3 block">Select Metal</label>
+              <label className={`${t.textMain} text-sm font-medium mb-3 block`}>Select Metal</label>
               <div className="flex flex-wrap gap-2">
                 {metals.map((metal) => (
                   <button
                     key={metal}
                     onClick={() => setSelectedMetal(metal)}
                     className={`px-4 py-2 border rounded-full text-sm transition-colors ${selectedMetal === metal
-                      ? 'border-gold bg-gold/10 text-gold'
-                      : 'border-light-gray text-warm-gray hover:border-gold'
+                      ? (isMaysha ? 'border-[#B8A9D4] bg-[#B8A9D4]/10 text-[#B8A9D4]' : 'border-gold bg-gold/10 text-gold')
+                      : `${t.borderLight} ${t.textMuted} ${isMaysha ? 'hover:border-[#B8A9D4]' : 'hover:border-gold'}`
                       }`}
                   >
                     {metal}
@@ -164,7 +192,7 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
             {/* Size Selection */}
             {availableSizes && (
               <div className="mb-6">
-                <label className="text-charcoal text-sm font-medium mb-3 block">Select Size</label>
+                <label className={`${t.textMain} text-sm font-medium mb-3 block`}>Select Size</label>
                 <div className="flex flex-wrap gap-2">
                   {availableSizes.map((size) => (
                     <button
@@ -174,8 +202,8 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                         size.length > 4 ? 'px-4 w-auto' : 'w-12'
                       } ${
                         selectedSize === size && selectedSize !== 'Custom'
-                          ? 'border-gold bg-gold text-white shadow-md'
-                          : 'border-light-gray text-warm-gray hover:border-gold hover:text-gold'
+                          ? (isMaysha ? 'border-[#B8A9D4] bg-[#B8A9D4] text-[#1A1520] shadow-md' : 'border-gold bg-gold text-white shadow-md')
+                          : `${t.borderLight} ${t.textMuted} ${isMaysha ? 'hover:border-[#B8A9D4] hover:text-[#B8A9D4]' : 'hover:border-gold hover:text-gold'}`
                       }`}
                     >
                       {size}
@@ -186,8 +214,8 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                     onClick={() => setSelectedSize('Custom')}
                     className={`px-4 h-12 border rounded-full text-sm transition-all flex items-center justify-center ${
                       selectedSize === 'Custom'
-                        ? 'border-gold bg-gold text-white shadow-md'
-                        : 'border-light-gray text-warm-gray hover:border-gold hover:text-gold'
+                        ? (isMaysha ? 'border-[#B8A9D4] bg-[#B8A9D4] text-[#1A1520] shadow-md' : 'border-gold bg-gold text-white shadow-md')
+                        : `${t.borderLight} ${t.textMuted} ${isMaysha ? 'hover:border-[#B8A9D4] hover:text-[#B8A9D4]' : 'hover:border-gold hover:text-gold'}`
                     }`}
                   >
                     Custom
@@ -200,9 +228,13 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                       value={customSize}
                       onChange={(e) => setCustomSize(e.target.value)}
                       placeholder="Enter your size (e.g. 21, 2.5, 22&quot;)"
-                      className="w-full px-4 py-2.5 border border-gold/40 rounded-xl text-sm text-charcoal focus:outline-none focus:border-gold bg-white placeholder-warm-gray"
+                      className={`w-full px-4 py-2.5 border rounded-xl text-sm focus:outline-none transition-colors ${
+                        isMaysha 
+                          ? 'border-white/20 bg-white/5 text-white placeholder-white/30 focus:border-[#B8A9D4]' 
+                          : 'border-gold/40 bg-white text-charcoal placeholder-warm-gray focus:border-gold'
+                      }`}
                     />
-                    <p className="text-xs text-warm-gray mt-1">We'll confirm this size before dispatching your order.</p>
+                    <p className={`text-xs ${t.textMuted} mt-1`}>We'll confirm this size before dispatching your order.</p>
                   </div>
                 )}
               </div>
@@ -210,18 +242,18 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
 
             {/* Quantity */}
             <div className="mb-8">
-              <label className="text-charcoal text-sm font-medium mb-3 block">Quantity</label>
+              <label className={`${t.textMain} text-sm font-medium mb-3 block`}>Quantity</label>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-10 h-10 border border-light-gray rounded-full flex items-center justify-center text-charcoal hover:border-gold transition-colors"
+                  className={`w-10 h-10 border ${t.borderLight} rounded-full flex items-center justify-center ${t.textMain} ${isMaysha ? 'hover:border-[#B8A9D4]' : 'hover:border-gold'} transition-colors`}
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="text-charcoal w-8 text-center font-medium">{quantity}</span>
+                <span className={`${t.textMain} w-8 text-center font-medium`}>{quantity}</span>
                 <button
                   onClick={() => setQuantity(quantity + 1)}
-                  className="w-10 h-10 border border-light-gray rounded-full flex items-center justify-center text-charcoal hover:border-gold transition-colors"
+                  className={`w-10 h-10 border ${t.borderLight} rounded-full flex items-center justify-center ${t.textMain} ${isMaysha ? 'hover:border-[#B8A9D4]' : 'hover:border-gold'} transition-colors`}
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -233,7 +265,7 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
               {product.isNewArrival ? (
                 <button
                   disabled
-                  className="w-full py-4 bg-warm-gray/10 text-warm-gray rounded-full font-bold tracking-widest uppercase cursor-not-allowed border border-warm-gray/20"
+                  className={`w-full py-4 rounded-full font-bold tracking-widest uppercase cursor-not-allowed border ${isMaysha ? 'bg-white/5 text-white/30 border-white/10' : 'bg-warm-gray/10 text-warm-gray border-warm-gray/20'}`}
                 >
                   COMING SOON TO SHOP
                 </button>
@@ -241,11 +273,11 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                 <>
                   <button
                     onClick={handleAddToCart}
-                    className="flex-1 btn-primary py-4"
+                    className={`flex-1 ${t.btnPrimary} py-4 rounded-full font-bold tracking-widest uppercase`}
                   >
                     Add to Cart
                   </button>
-                  <button className="flex-1 btn-outline py-4">
+                  <button className={`flex-1 ${t.btnOutline} py-4 rounded-full font-bold tracking-widest uppercase`}>
                     Buy Now
                   </button>
                 </>
@@ -253,31 +285,31 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
             </div>
 
             {/* Trust Badges */}
-            <div className="grid grid-cols-3 gap-4 py-6 border-t border-light-gray">
+            <div className={`grid grid-cols-3 gap-4 py-6 border-t ${t.borderLight}`}>
               <div className="flex flex-col items-center text-center gap-2">
-                <Truck className="w-5 h-5 text-gold" />
-                <span className="text-warm-gray text-xs">Free Shipping</span>
+                <Truck className={`w-5 h-5 ${t.textAccent}`} />
+                <span className={`${t.textMuted} text-xs`}>Free Shipping</span>
               </div>
               <div className="flex flex-col items-center text-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-gold" />
-                <span className="text-warm-gray text-xs">BIS Certified</span>
+                <ShieldCheck className={`w-5 h-5 ${t.textAccent}`} />
+                <span className={`${t.textMuted} text-xs`}>BIS Certified</span>
               </div>
               <div className="flex flex-col items-center text-center gap-2">
-                <RotateCcw className="w-5 h-5 text-gold" />
-                <span className="text-warm-gray text-xs">Easy Returns</span>
+                <RotateCcw className={`w-5 h-5 ${t.textAccent}`} />
+                <span className={`${t.textMuted} text-xs`}>Easy Returns</span>
               </div>
             </div>
 
             {/* Tabs */}
-            <div className="border-t border-light-gray pt-6">
+            <div className={`border-t ${t.borderLight} pt-6`}>
               <div className="flex gap-6 mb-6 overflow-auto">
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={`text-sm whitespace-nowrap pb-2 border-b-2 transition-colors ${activeTab === tab.id
-                      ? 'text-gold border-gold'
-                      : 'text-warm-gray border-transparent hover:text-charcoal'
+                      ? (isMaysha ? 'text-[#B8A9D4] border-[#B8A9D4]' : 'text-gold border-gold')
+                      : `${t.textMuted} border-transparent ${isMaysha ? 'hover:text-white' : 'hover:text-charcoal'}`
                       }`}
                   >
                     {tab.label}
@@ -285,7 +317,7 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                 ))}
               </div>
 
-              <div className="text-warm-gray text-sm leading-relaxed">
+              <div className={`${t.textMuted} text-sm leading-relaxed`}>
                 {activeTab === 'description' && (
                   <p>
                     {product.description || 'No description available for this product.'}
@@ -294,27 +326,27 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                 {activeTab === 'specifications' && (
                   <div className="space-y-2">
                     {(product.metal || selectedMetal) && (
-                      <div className="flex justify-between py-2 border-b border-light-gray">
+                      <div className={`flex justify-between py-2 border-b ${t.borderLight}`}>
                         <span>Metal Purity</span>
-                        <span className="text-charcoal font-medium">{product.metal || selectedMetal}</span>
+                        <span className={`${t.textMain} font-medium`}>{product.metal || selectedMetal}</span>
                       </div>
                     )}
                     {product.weight && (
-                      <div className="flex justify-between py-2 border-b border-light-gray">
+                      <div className={`flex justify-between py-2 border-b ${t.borderLight}`}>
                         <span>Weight</span>
-                        <span className="text-charcoal font-medium">{product.weight}</span>
+                        <span className={`${t.textMain} font-medium`}>{product.weight}</span>
                       </div>
                     )}
                     {product.category && (
-                      <div className="flex justify-between py-2 border-b border-light-gray">
+                      <div className={`flex justify-between py-2 border-b ${t.borderLight}`}>
                         <span>Category</span>
-                        <span className="text-charcoal font-medium">{product.category}</span>
+                        <span className={`${t.textMain} font-medium`}>{product.category}</span>
                       </div>
                     )}
                     {product.specifications && Object.entries(product.specifications).map(([key, val]: [string, any]) => (
-                      <div key={key} className="flex justify-between py-2 border-b border-light-gray">
+                      <div key={key} className={`flex justify-between py-2 border-b ${t.borderLight}`}>
                         <span className="capitalize">{key}</span>
-                        <span className="text-charcoal font-medium">{val}</span>
+                        <span className={`${t.textMain} font-medium`}>{val}</span>
                       </div>
                     ))}
                   </div>
@@ -322,28 +354,28 @@ export default function ProductDetail({ product, onBack }: ProductDetailProps) {
                 {activeTab === 'reviews' && (
                   <div className="space-y-4">
                     {product.isNewArrival ? (
-                      <div className="py-8 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200">
-                        <Sparkles className="w-8 h-8 text-gold/30 mx-auto mb-3" />
-                        <p className="font-serif text-charcoal italic">Launching Soon!</p>
+                      <div className={`py-8 text-center ${isMaysha ? 'bg-white/5 border-white/10' : 'bg-gray-50 border-gray-200'} rounded-2xl border border-dashed`}>
+                        <Sparkles className={`w-8 h-8 ${isMaysha ? 'text-[#B8A9D4]/30' : 'text-gold/30'} mx-auto mb-3`} />
+                        <p className={`font-serif ${t.textMain} italic`}>Launching Soon!</p>
                         <p className="text-xs mt-1">Reviews will be available after the official drop.</p>
                       </div>
                     ) : product.reviewsList && product.reviewsList.length > 0 ? (
                       product.reviewsList.map((review: any, idx: number) => (
-                        <div key={idx} className="border-b border-light-gray pb-4">
+                        <div key={idx} className={`border-b ${t.borderLight} pb-4`}>
                           <div className="flex items-center gap-2 mb-2">
-                            <div className="flex text-gold text-xs">
+                            <div className={`flex ${t.textAccent} text-xs`}>
                               {'★'.repeat(review.rating || 5)}
                             </div>
-                            <span className="text-charcoal text-sm font-medium">{review.author || 'Verified Buyer'}</span>
+                            <span className={`${t.textMain} text-sm font-medium`}>{review.author || 'Verified Buyer'}</span>
                           </div>
-                          <p className="text-warm-gray text-sm">
+                          <p className={`${t.textMuted} text-sm`}>
                             {review.text}
                           </p>
                         </div>
                       ))
                     ) : (
                       <div className="py-8 text-center">
-                        <p className="text-warm-gray text-sm">No reviews yet. Be the first to review this product!</p>
+                        <p className={`${t.textMuted} text-sm`}>No reviews yet. Be the first to review this product!</p>
                       </div>
                     )}
                   </div>

@@ -577,20 +577,41 @@ export default function Header({
                             else onShopClick(activeMegaMenu!, item.label); 
                             setActiveMegaMenu(null); 
                           }}
-                          className="group flex items-center gap-4 text-left transition-all hover:translate-x-1"
+                          className={item.label.includes('Maysha') ? "col-span-full md:col-span-2 mt-2 group flex items-center justify-between p-4 pr-6 rounded-2xl border transition-all duration-500 shadow-lg hover:shadow-2xl hover:-translate-y-1 relative overflow-hidden" : "group flex items-center gap-4 text-left transition-all hover:translate-x-1"}
+                          style={item.label.includes('Maysha') ? { background: 'linear-gradient(135deg, #2D1B4E 0%, #160D27 100%)', borderColor: 'rgba(184,169,212,0.3)', boxShadow: '0 10px 30px -10px rgba(45,27,78,0.5)' } : {}}
                         >
-                          <div className="w-14 h-14 rounded-full bg-ivory flex items-center justify-center group-hover:bg-gold/10 group-hover:scale-110 transition-all duration-300 border border-light-gray/10 text-gold/60 group-hover:text-gold shadow-sm">
-                            {getIcon(item.icon)}
-                          </div>
-                          <span className="text-[14px] text-charcoal font-normal group-hover:text-gold group-hover:font-medium transition-all flex items-center gap-2">
-                            {item.label}
-                            {item.label.includes('Maysha') && (
-                              <span className="text-[8px] font-black uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full flex items-center gap-1" style={{ background: 'linear-gradient(135deg, rgba(184,169,212,0.15), rgba(212,169,184,0.1))', color: '#B8A9D4', border: '1px solid rgba(184,169,212,0.2)' }}>
-                                <span className="w-1 h-1 rounded-full animate-ping" style={{ background: '#B8A9D4' }}></span>
-                                SUB-BRAND
+                          {item.label.includes('Maysha') ? (
+                            <>
+                              <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 mix-blend-overlay pointer-events-none"></div>
+                              <div className="absolute inset-0 bg-gradient-to-tr from-[#B8A9D4]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                              <div className="flex items-center gap-5 relative z-10">
+                                <div className="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-500 shadow-inner overflow-hidden group-hover:scale-110 border border-white/20 bg-white/10 backdrop-blur-md">
+                                  <Sparkles className="w-6 h-6 text-[#E6E6FA] drop-shadow-md" />
+                                </div>
+                                <div className="flex flex-col gap-1 text-left">
+                                  <span className="text-[18px] font-serif text-white transition-colors tracking-widest drop-shadow-md">
+                                    Maysha
+                                  </span>
+                                  <span className="text-[9px] text-[#B8A9D4] uppercase tracking-[0.3em] font-black drop-shadow-sm">
+                                    The Luxury Label
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="hidden sm:flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-lg group-hover:bg-white group-hover:text-[#2D1B4E] transition-all duration-500 relative z-10">
+                                <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
+                                Explore
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="w-14 h-14 rounded-full bg-ivory flex items-center justify-center group-hover:bg-gold/10 group-hover:scale-110 transition-all duration-300 border border-light-gray/10 text-gold/60 group-hover:text-gold shadow-sm">
+                                {getIcon(item.icon)}
+                              </div>
+                              <span className="text-[14px] text-charcoal font-normal group-hover:text-gold group-hover:font-medium transition-all flex items-center gap-2">
+                                {item.label}
                               </span>
-                            )}
-                          </span>
+                            </>
+                          )}
                         </button>
                       ))}
 
@@ -689,7 +710,7 @@ export default function Header({
               </div>
             </div>
             <button
-              onClick={() => { onShopClick(); setIsMenuOpen(false); }}
+              onClick={() => { onShopClick('Silver', 'Maysha 92.5 Premium Silver'); setIsMenuOpen(false); }}
               className="text-gold font-bold text-left text-xl tracking-wider py-4 bg-gold/5 px-4 rounded-xl"
             >
               Mysha Collection
