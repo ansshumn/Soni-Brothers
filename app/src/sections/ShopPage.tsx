@@ -268,6 +268,20 @@ const allProducts = [
   )
 ];
 
+const METALS = ['9K Gold', '14K Gold', '18K Gold', '20K Gold', '22K Gold'];
+
+const getAvailableSizes = (product: any): string[] | null => {
+  const category = (product.category || '').toLowerCase();
+  const name = (product.name || '').toLowerCase();
+  const sub = (product.subcategory || '').toLowerCase();
+  const combined = `${category} ${name} ${sub}`;
+
+  if (combined.includes('ring') || combined.includes('toe ring') || combined.includes('bichhiya')) return ['6', '7', '8', '9', '10', '11', '12'];
+  if (combined.includes('bangle') || combined.includes('bracelet') || combined.includes('kada') || combined.includes('anklet') || combined.includes('payal')) return ['2.2', '2.4', '2.6', '2.8'];
+  if (combined.includes('necklace') || combined.includes('chain') || combined.includes('pendant') || combined.includes('choker') || combined.includes('set') || combined.includes('mala') || combined.includes('mangalsutra') || combined.includes('haram')) return ['16"', '18"', '20"', '24"'];
+  return null;
+};
+
 export default function ShopPage({ onProductClick, onHomeClick, onMayshaClick, initialFilter }: ShopPageProps) {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -283,6 +297,25 @@ export default function ShopPage({ onProductClick, onHomeClick, onMayshaClick, i
   });
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { addToCart } = useCart();
+
+  // Per-product metal & size selections
+  const [productSelections, setProductSelections] = useState<Record<string, { metal: string; size: string }>>({}); 
+
+  const getSelection = (productId: string, product: any) => {
+    if (productSelections[productId]) return productSelections[productId];
+    const sizes = getAvailableSizes(product);
+    return { metal: '22K Gold', size: sizes ? sizes[0] : '' };
+  };
+
+  const setProductMetal = (productId: string, metal: string, product: any) => {
+    const current = getSelection(productId, product);
+    setProductSelections(prev => ({ ...prev, [productId]: { ...current, metal } }));
+  };
+
+  const setProductSize = (productId: string, size: string, product: any) => {
+    const current = getSelection(productId, product);
+    setProductSelections(prev => ({ ...prev, [productId]: { ...current, size } }));
+  };
 
   const [silverSubLevel, setSilverSubLevel] = useState<'top' | 'detailed'>('top');
 
@@ -429,7 +462,12 @@ export default function ShopPage({ onProductClick, onHomeClick, onMayshaClick, i
 
   const handleAddToCart = async (e: React.MouseEvent, product: any) => {
     e.stopPropagation();
-    await addToCart(product);
+    const sel = getSelection(product.id, product);
+    await addToCart({
+      ...product,
+      metal: sel.metal,
+      size: sel.size || 'Standard'
+    });
     window.dispatchEvent(new Event('open-cart'));
   };
 
