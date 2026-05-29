@@ -30,18 +30,16 @@ export default function CheckoutFlow({ isOpen, onClose, totalAmount }: CheckoutF
         setIsProcessing(true);
         try {
             const token = localStorage.getItem('soni_token');
-            if (!token) {
-                alert("Please log in to place an order.");
-                setIsProcessing(false);
-                return;
+            const headers: any = {
+                'Content-Type': 'application/json'
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
             }
 
-            const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/orders`, {
+            const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/orders${!token ? '/guest' : ''}`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
+                headers,
                 body: JSON.stringify({
                     items: cartItems,
                     totalAmount,
@@ -200,6 +198,21 @@ export default function CheckoutFlow({ isOpen, onClose, totalAmount }: CheckoutF
                                 {isProcessing ? 'AUTHORIZING TRANSACTION...' : 'PLACE SECURE ORDER'}
                                 {!isProcessing && <ShieldCheck className="w-5 h-5" />}
                             </button>
+                        )}
+                        
+                        {step === 'payment' && (
+                            <div className="mt-6 flex flex-col items-center justify-center gap-3 opacity-70">
+                                <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-warm-gray uppercase">
+                                    <ShieldCheck className="w-4 h-4 text-green-600" />
+                                    SSL Secured Checkout
+                                </div>
+                                <div className="flex items-center gap-4 grayscale opacity-60">
+                                    {/* Abstract icons representing payment methods */}
+                                    <div className="flex gap-1"><div className="w-6 h-6 rounded-full bg-red-500"></div><div className="w-6 h-6 rounded-full bg-orange-400 -ml-3"></div></div>
+                                    <div className="text-xs font-black italic text-blue-800 tracking-tighter">VISA</div>
+                                    <div className="text-xs font-black italic text-blue-500 tracking-tighter">UPI</div>
+                                </div>
+                            </div>
                         )}
                     </div>
                 )}

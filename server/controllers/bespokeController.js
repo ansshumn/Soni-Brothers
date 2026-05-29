@@ -71,7 +71,7 @@ const getAllBespokeRequests = async (req, res) => {
 // @access  Private/Admin
 const updateBespokeStatus = async (req, res) => {
     try {
-        const { status, estimatedDays } = req.body;
+        const { status, estimatedDays, budget } = req.body;
         const bespoke = await BespokeRequest.findById(req.params.id);
 
         if (!bespoke) {
@@ -80,6 +80,7 @@ const updateBespokeStatus = async (req, res) => {
 
         if (status) bespoke.status = status;
         if (estimatedDays) bespoke.estimatedDays = estimatedDays;
+        if (budget !== undefined) bespoke.budget = Number(budget);
 
         await bespoke.save();
         res.json({ message: 'Status updated', bespoke });

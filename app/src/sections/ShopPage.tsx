@@ -141,14 +141,7 @@ const allProducts = [
       name: `Premium Gift for ${sub.name} Vol. ${i}`,
       price: 5000 + (i * 2500),
       image: `/images/${sub.prefix}_0${i}.jpg`,
-      images: [
-        `/images/${sub.prefix}_0${i}.jpg`,
-        `/images/${sub.prefix}_01.jpg`,
-        `/images/${sub.prefix}_02.jpg`,
-        `/images/${sub.prefix}_03.jpg`,
-        `/images/${sub.prefix}_04.jpg`,
-        `/images/${sub.prefix}_05.jpg`
-      ].filter((img, idx, self) => self.indexOf(img) === idx),
+      images: [],
       category: 'Gifting',
       subcategory: sub.name,
       metal: '925 Silver / 18K Gold',
@@ -163,14 +156,7 @@ const allProducts = [
     name: `Royal Heritage Heavy Bridal Choker Vol. ${i}`,
     price: 8500 + (i * 1000),
     image: `/images/onegram_heavy_bridal_choker_0${i}.jpg`,
-    images: [
-      `/images/onegram_heavy_bridal_choker_0${i}.jpg`,
-      '/images/onegram_heavy_bridal_choker_01.jpg',
-      '/images/onegram_heavy_bridal_choker_02.jpg',
-      '/images/onegram_heavy_bridal_choker_03.jpg',
-      '/images/onegram_heavy_bridal_choker_04.jpg',
-      '/images/onegram_heavy_bridal_choker_05.jpg'
-    ].filter((img, idx, self) => self.indexOf(img) === idx),
+    images: [],
     category: '1Gram',
     subcategory: 'Heavy Bridal Chokers',
     metal: '1 Gram Gold Polish',
@@ -186,14 +172,7 @@ const allProducts = [
     name: `Traditional Royal Long Haram Vol. ${i}`,
     price: 12500 + (i * 1200),
     image: `/images/onegram_long_haram_0${i}.jpg`,
-    images: [
-      `/images/onegram_long_haram_0${i}.jpg`,
-      '/images/onegram_long_haram_01.jpg',
-      '/images/onegram_long_haram_02.jpg',
-      '/images/onegram_long_haram_03.jpg',
-      '/images/onegram_long_haram_04.jpg',
-      '/images/onegram_long_haram_05.jpg'
-    ].filter((img, idx, self) => self.indexOf(img) === idx),
+    images: [],
     category: '1Gram',
     subcategory: 'Long Haram Necklaces',
     metal: '1 Gram Gold Plated',
@@ -207,31 +186,31 @@ const allProducts = [
     name: `1 Gram Gold Matt Finish Set Vol. ${i}`,
     price: 3500 + (i * 1200),
     image: `/images/onegram_matt_finish_0${i}.jpg`,
-    images: [`/images/onegram_matt_finish_0${i}.jpg`, '/images/onegram_matt_finish_01.jpg', '/images/onegram_matt_finish_02.jpg', '/images/onegram_matt_finish_03.jpg', '/images/onegram_matt_finish_04.jpg', '/images/onegram_matt_finish_05.jpg'].filter((img, idx, self) => self.indexOf(img) === idx),
+    images: [],
     category: '1Gram', subcategory: 'Matt Finish Sets', metal: '1 Gram Gold Plated', weight: `${15 + (i * 8)}g`, rating: 4.8, reviews: 15
   })),
   ...[1, 2, 3, 4, 5].map(i => ({
     id: `onegram-bangles-${i}`, name: `1 Gram Gold Daily Bangle Vol. ${i}`, price: 3500 + (i * 1200),
     image: `/images/onegram_daily_bangles_0${i}.jpg`,
-    images: [`/images/onegram_daily_bangles_0${i}.jpg`, '/images/onegram_daily_bangles_01.jpg', '/images/onegram_daily_bangles_02.jpg', '/images/onegram_daily_bangles_03.jpg', '/images/onegram_daily_bangles_04.jpg', '/images/onegram_daily_bangles_05.jpg'].filter((img, idx, self) => self.indexOf(img) === idx),
+    images: [],
     category: '1Gram', subcategory: 'Daily Wear Bangles', metal: '1 Gram Gold Plated', weight: `${15 + (i * 8)}g`, rating: 4.8, reviews: 15
   })),
   ...[1, 2, 3, 4, 5].map(i => ({
     id: `onegram-temple-${i}`, name: `1 Gram Gold Temple Set Vol. ${i}`, price: 3500 + (i * 1200),
     image: `/images/onegram_temple_set_0${i}.jpg`,
-    images: [`/images/onegram_temple_set_0${i}.jpg`, '/images/onegram_temple_set_01.jpg', '/images/onegram_temple_set_02.jpg', '/images/onegram_temple_set_03.jpg', '/images/onegram_temple_set_04.jpg', '/images/onegram_temple_set_05.jpg'].filter((img, idx, self) => self.indexOf(img) === idx),
+    images: [],
     category: '1Gram', subcategory: 'Temple Design Sets', metal: '1 Gram Gold Plated', weight: `${15 + (i * 8)}g`, rating: 4.8, reviews: 15
   })),
   ...[1, 2, 3, 4, 5].map(i => ({
     id: `onegram-jhumka-${i}`, name: `1 Gram Gold Antique Jhumka Vol. ${i}`, price: 3500 + (i * 1200),
     image: `/images/onegram_antique_jhumka_0${i}.jpg`,
-    images: [`/images/onegram_antique_jhumka_0${i}.jpg`, '/images/onegram_antique_jhumka_01.jpg', '/images/onegram_antique_jhumka_02.jpg', '/images/onegram_antique_jhumka_03.jpg', '/images/onegram_antique_jhumka_04.jpg', '/images/onegram_antique_jhumka_05.jpg'].filter((img, idx, self) => self.indexOf(img) === idx),
+    images: [],
     category: '1Gram', subcategory: 'Antique Finish Jhumkas', metal: '1 Gram Gold Plated', weight: `${15 + (i * 8)}g`, rating: 4.8, reviews: 15
   })),
   ...[1, 2, 3, 4, 5].map(i => ({
     id: `onegram-cz-${i}`, name: `1 Gram Gold CZ Diamond Vol. ${i}`, price: 3500 + (i * 1200),
     image: `/images/onegram_cz_diamond_0${i}.jpg`,
-    images: [`/images/onegram_cz_diamond_0${i}.jpg`, '/images/onegram_cz_diamond_01.jpg', '/images/onegram_cz_diamond_02.jpg', '/images/onegram_cz_diamond_03.jpg', '/images/onegram_cz_diamond_04.jpg', '/images/onegram_cz_diamond_05.jpg'].filter((img, idx, self) => self.indexOf(img) === idx),
+    images: [],
     category: '1Gram', subcategory: 'CZ Diamond Finish', metal: '1 Gram Gold Plated', weight: `${15 + (i * 8)}g`, rating: 4.8, reviews: 15
   })),
 
@@ -250,14 +229,7 @@ const allProducts = [
       name: `Natural Certified ${sub.name.replace(/\s*\(.*?\)/, '')} Vol. ${i}`,
       price: 15000 + (i * 5000),
       image: `/images/${sub.prefix}_0${i}.jpg`,
-      images: [
-        `/images/${sub.prefix}_0${i}.jpg`,
-        `/images/${sub.prefix}_01.jpg`,
-        `/images/${sub.prefix}_02.jpg`,
-        `/images/${sub.prefix}_03.jpg`,
-        `/images/${sub.prefix}_04.jpg`,
-        `/images/${sub.prefix}_05.jpg`
-      ].filter((img, idx, self) => self.indexOf(img) === idx),
+      images: [],
       category: 'GemStone',
       subcategory: sub.name,
       metal: '18K Gold / 925 Silver',

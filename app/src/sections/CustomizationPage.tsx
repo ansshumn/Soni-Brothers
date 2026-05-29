@@ -291,7 +291,7 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                     stone: formData.stone,
                     size: `${formData.productType}: ${formData.size}`,
                     engraving: formData.engraving,
-                    description: `${formData.description}\n\nWeight Preference: ${formData.grams}\nOccasion: ${formData.occasion}${formData.metal === 'Diamond' ? `\nDiamond Type: ${formData.diamondType}\nGold Purity: ${formData.goldPurity}` : ''}\n\nContact Details:\nPhone: ${formData.phone}\nAddress: ${formData.address}`,
+                    description: `${formData.description}\n\nWeight Preference: ${formData.grams}\nOccasion: ${formData.occasion}${formData.metal === 'Gold' ? `\nGold Purity: ${formData.goldPurity || '18K'}` : ''}${formData.metal === 'Diamond' ? `\nDiamond Type: ${formData.diamondType}\nGold Purity: ${formData.goldPurity}` : ''}\n\nContact Details:\nPhone: ${formData.phone}\nAddress: ${formData.address}`,
                     referenceImages: uploadPreview ? [uploadPreview] : [],
                     budget: displayPrice
                 })
@@ -839,43 +839,67 @@ export default function CustomizationPage({ onBack, initialSection, category }: 
                                         </header>
 
                                         {formData.metal !== 'Gemstone' && formData.metal !== 'Diamond' && (
-                                            <div className="pt-8 border-t border-[#1A1A1A]/5">
-                                                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 mb-6 block">Estimated Weight (Grams)</label>
-                                                <div className="flex flex-wrap gap-3">
-                                                    {['1g', '2g', '5g', '10g', '20g', '50g'].map(g => (
-                                                        <button
-                                                            key={g}
-                                                            onClick={() => {
-                                                                setFormData({...formData, grams: g});
-                                                                setIsCustomWeight(false);
-                                                            }}
-                                                            className={`px-8 py-4 rounded-2xl font-black text-[10px] tracking-widest transition-all ${
-                                                                formData.grams === g && !isCustomWeight
-                                                                ? 'bg-[#C9A14A] text-white shadow-lg shadow-[#C9A14A]/20' 
-                                                                : 'bg-white border border-[#1A1A1A]/5 text-[#1A1A1A]/40 hover:border-[#C9A14A]/30'
-                                                            }`}
-                                                        >
-                                                            {g}
-                                                        </button>
-                                                    ))}
+                                            <div className="pt-8 border-t border-[#1A1A1A]/5 space-y-8">
+                                                {/* Metal/Gold Purity Selection for Gold */}
+                                                {formData.metal === 'Gold' && (
+                                                    <div className="space-y-4">
+                                                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 block">Select Gold Purity</label>
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {['9K Gold', '14K Gold', '18K Gold', '20K Gold', '22K Gold'].map(k => (
+                                                                <button
+                                                                    key={k}
+                                                                    onClick={() => setFormData({...formData, goldPurity: k.replace(' Gold', '')})}
+                                                                    className={`px-6 py-3 rounded-full font-black text-[10px] tracking-widest transition-all ${
+                                                                        (formData.goldPurity === k.replace(' Gold', '') || (k === '18K Gold' && !formData.goldPurity))
+                                                                        ? 'border-[#C9A14A] bg-[#C9A14A]/10 text-[#C9A14A] shadow-md border-2' 
+                                                                        : 'bg-white border border-[#1A1A1A]/5 text-[#1A1A1A]/40 hover:border-[#C9A14A]/30'
+                                                                    }`}
+                                                                >
+                                                                    {k}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
 
-                                                    <div className={`relative flex items-center transition-all duration-500 ${isCustomWeight ? 'flex-1 min-w-[120px]' : 'w-32'}`}>
-                                                        <input 
-                                                            type="number"
-                                                            placeholder="Custom"
-                                                            value={isCustomWeight ? formData.grams.replace('g', '') : ''}
-                                                            onChange={(e) => {
-                                                                const val = e.target.value;
-                                                                setFormData({...formData, grams: val ? `${val}g` : '0g'});
-                                                            }}
-                                                            onFocus={() => setIsCustomWeight(true)}
-                                                            className={`w-full px-6 py-4 rounded-2xl font-black text-[10px] tracking-widest transition-all focus:outline-none border-2 pr-10 ${
-                                                                isCustomWeight 
-                                                                ? 'border-[#C9A14A] bg-[#C9A14A]/5 text-[#1A1A1A]' 
-                                                                : 'border-[#1A1A1A]/5 bg-white text-[#1A1A1A]/40 hover:border-[#C9A14A]/30'
-                                                            }`}
-                                                        />
-                                                        <span className={`absolute right-6 text-[10px] font-black transition-colors ${isCustomWeight ? 'text-[#C9A14A]' : 'text-[#1A1A1A]/20'}`}>g</span>
+                                                <div>
+                                                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1A1A1A]/60 mb-6 block">Estimated Weight (Grams)</label>
+                                                    <div className="flex flex-wrap gap-3">
+                                                        {['1g', '2g', '5g', '10g', '20g', '50g'].map(g => (
+                                                            <button
+                                                                key={g}
+                                                                onClick={() => {
+                                                                    setFormData({...formData, grams: g});
+                                                                    setIsCustomWeight(false);
+                                                                }}
+                                                                className={`px-8 py-4 rounded-2xl font-black text-[10px] tracking-widest transition-all ${
+                                                                    formData.grams === g && !isCustomWeight
+                                                                    ? 'bg-[#C9A14A] text-white shadow-lg shadow-[#C9A14A]/20' 
+                                                                    : 'bg-white border border-[#1A1A1A]/5 text-[#1A1A1A]/40 hover:border-[#C9A14A]/30'
+                                                                }`}
+                                                            >
+                                                                {g}
+                                                            </button>
+                                                        ))}
+
+                                                        <div className={`relative flex items-center transition-all duration-500 ${isCustomWeight ? 'flex-1 min-w-[120px]' : 'w-32'}`}>
+                                                            <input 
+                                                                type="number"
+                                                                placeholder="Custom"
+                                                                value={isCustomWeight ? formData.grams.replace('g', '') : ''}
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
+                                                                    setFormData({...formData, grams: val ? `${val}g` : '0g'});
+                                                                }}
+                                                                onFocus={() => setIsCustomWeight(true)}
+                                                                className={`w-full px-6 py-4 rounded-2xl font-black text-[10px] tracking-widest transition-all focus:outline-none border-2 pr-10 ${
+                                                                    isCustomWeight 
+                                                                    ? 'border-[#C9A14A] bg-[#C9A14A]/5 text-[#1A1A1A]' 
+                                                                    : 'border-[#1A1A1A]/5 bg-white text-[#1A1A1A]/40 hover:border-[#C9A14A]/30'
+                                                                }`}
+                                                            />
+                                                            <span className={`absolute right-6 text-[10px] font-black transition-colors ${isCustomWeight ? 'text-[#C9A14A]' : 'text-[#1A1A1A]/20'}`}>g</span>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>

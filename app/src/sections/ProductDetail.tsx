@@ -51,6 +51,17 @@ export default function ProductDetail({ product, onBack, isMaysha }: ProductDeta
     window.dispatchEvent(new Event('open-cart'));
   };
 
+  const handleBuyNow = async () => {
+    const finalSize = selectedSize === 'Custom' ? (customSize || 'Custom') : (selectedSize || 'Standard');
+    await addToCart({
+      ...product,
+      quantity,
+      metal: selectedMetal,
+      size: finalSize
+    });
+    window.dispatchEvent(new Event('open-checkout'));
+  };
+
   const tabs = [
     { id: 'description', label: 'Description' },
     { id: 'specifications', label: 'Specifications' },
@@ -170,7 +181,8 @@ export default function ProductDetail({ product, onBack, isMaysha }: ProductDeta
               )}
             </div>
 
-            {/* Metal Selection */}
+            {/* Metal Selection — only for real Gold, not 1 Gram Gold */}
+            {!(product.category || '').toLowerCase().includes('1 gram') && (
             <div className="mb-6">
               <label className={`${t.textMain} text-sm font-medium mb-3 block`}>Select Metal</label>
               <div className="flex flex-wrap gap-2">
@@ -188,6 +200,7 @@ export default function ProductDetail({ product, onBack, isMaysha }: ProductDeta
                 ))}
               </div>
             </div>
+            )}
 
             {/* Size Selection */}
             {availableSizes && (
@@ -277,7 +290,10 @@ export default function ProductDetail({ product, onBack, isMaysha }: ProductDeta
                   >
                     Add to Cart
                   </button>
-                  <button className={`flex-1 ${t.btnOutline} py-4 rounded-full font-bold tracking-widest uppercase`}>
+                  <button
+                    onClick={handleBuyNow}
+                    className={`flex-1 ${t.btnOutline} py-4 rounded-full font-bold tracking-widest uppercase`}
+                  >
                     Buy Now
                   </button>
                 </>

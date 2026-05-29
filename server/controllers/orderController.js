@@ -69,7 +69,7 @@ const createOrder = async (req, res) => {
         }
 
         const order = new Order({
-            user: req.user._id,
+            user: req.user ? req.user._id : undefined,
             items: items.map(item => ({
                 product: item.id,
                 quantity: item.quantity,
@@ -88,12 +88,14 @@ const createOrder = async (req, res) => {
         const createdOrder = await order.save();
 
         // Award GoldCoins
-        const User = require('../models/User');
-        const user = await User.findById(req.user._id);
-        if (user) {
-            const earnedCoins = Math.floor(Number(totalAmount) / 100);
-            user.goldCoins = (user.goldCoins || 0) + earnedCoins;
-            await user.save();
+        if (req.user) {
+            const User = require('../models/User');
+            const user = await User.findById(req.user._id);
+            if (user) {
+                const earnedCoins = Math.floor(Number(totalAmount) / 100);
+                user.goldCoins = (user.goldCoins || 0) + earnedCoins;
+                await user.save();
+            }
         }
 
         res.status(201).json(createdOrder);

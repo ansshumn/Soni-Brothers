@@ -57,6 +57,16 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
     fetchOffers();
   }, []);
 
+  useEffect(() => {
+    const handleTriggerCheckout = () => {
+      setIsCheckoutOpen(true);
+    };
+    window.addEventListener('cart-trigger-checkout', handleTriggerCheckout);
+    return () => {
+      window.removeEventListener('cart-trigger-checkout', handleTriggerCheckout);
+    };
+  }, []);
+
   const handleApplyCoupon = async (codeToApply?: string) => {
     const code = codeToApply || couponCode;
     if (!code) return;
@@ -104,10 +114,6 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
   };
 
   const handleCheckout = () => {
-    if (!isAuthenticated) {
-      setIsAuthModalOpen(true);
-      return;
-    }
     setIsCheckoutOpen(true);
   };
 
@@ -137,10 +143,10 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
     offerBg: isMaysha ? 'bg-[#0D0A12] hover:border-[#B8A9D4]/30' : 'bg-white hover:border-gold/30',
   };
 
-  if (!isOpen) return null;
-
   return (
     <>
+      {isOpen && (
+        <>
       <div
         className={`fixed inset-0 ${isMaysha ? 'bg-[#0D0A12]/80' : 'bg-charcoal/60'} backdrop-blur-sm z-50 transition-opacity`}
         onClick={onClose}
@@ -215,6 +221,12 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
                         >
                           <X className="w-4 h-4" />
                         </button>
+                      </div>
+                      
+                      <div className="flex flex-col gap-0.5 mb-2">
+                        {item.metal && <p className={`${t.textMuted} text-[10px]`}>Metal: {item.metal}</p>}
+                        {item.size && <p className={`${t.textMuted} text-[10px]`}>Size: {item.size}</p>}
+                        {item.weight && <p className={`${t.textMuted} text-[10px]`}>Weight: {item.weight}</p>}
                       </div>
                       
                       <div className="flex items-center gap-4 mt-2">
@@ -337,10 +349,16 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
                   <span className={`${t.textMain} font-bold`}>₹500</span>
                 </div>
               )}
+              
+              <div className="flex justify-between items-center pb-2 border-b border-dashed border-gray-300">
+                <span className={`${t.textMuted} text-xs font-medium uppercase tracking-widest`}>Shipping</span>
+                <span className="font-bold text-green-600">FREE</span>
+              </div>
+              
               {appliedCoupon && (
-                <div className="flex justify-between items-center text-green-500">
-                  <span className="text-xs uppercase tracking-widest">Coupon Applied ({appliedCoupon.code})</span>
-                  <span className="font-bold">-₹{appliedCoupon.discountAmount.toLocaleString()}</span>
+                <div className="flex justify-between items-center text-green-600 bg-green-50 p-2 rounded-lg">
+                  <span className="text-xs uppercase font-bold tracking-widest">Total Savings ({appliedCoupon.code})</span>
+                  <span className="font-black">-₹{appliedCoupon.discountAmount.toLocaleString()}</span>
                 </div>
               )}
               <div className="flex justify-between items-end pt-2">
@@ -354,15 +372,34 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
               </div>
             </div>
 
+            <div className="bg-gray-50 rounded-xl p-3 space-y-2 border border-gray-100">
+              <p className="text-[10px] text-gray-600 font-medium flex items-center justify-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                Estimated Delivery: 3-5 Business Days
+              </p>
+              <p className="text-[10px] text-gray-500 text-center">
+                14-Day Easy Returns & Exchanges
+              </p>
+            </div>
+
             <button
               onClick={handleCheckout}
               className={`w-full ${t.btnPrimary} py-5 rounded-full font-bold tracking-widest shadow-xl uppercase`}
             >
               PROCEED TO CHECKOUT
             </button>
+            
+            <button 
+              onClick={onClose}
+              className="w-full text-center text-xs font-bold uppercase tracking-widest text-warm-gray hover:text-gold transition-colors underline underline-offset-4"
+            >
+              Continue Shopping
+            </button>
           </div>
         )}
       </div>
+    </>
+  )}
 
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
 

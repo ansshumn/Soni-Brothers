@@ -4,6 +4,7 @@ const { getOrders, updateOrderStatus, createOrder, getMyOrders, trackOrder } = r
 const { protect, admin } = require('../middleware/authMiddleware');
 
 router.post('/', protect, createOrder);
+router.post('/guest', createOrder);
 router.get('/', protect, admin, getOrders);
 router.get('/myorders', protect, getMyOrders);
 router.get('/:id/track', trackOrder);

@@ -39,7 +39,38 @@ export default function Header({
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [dynamicSuggestions, setDynamicSuggestions] = useState<string[]>([
+    'Antique Gold', 'Silver Rings', 'Bridal Chokers', 'Gemstone Pendants'
+  ]);
   const { isAuthenticated, logout } = useAuth();
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      try {
+        const res = await fetch('http://localhost:5000/api/products?limit=150');
+        const data = await res.json();
+        if (res.ok && data.products) {
+          const categories = new Set<string>();
+          const subcategories = new Set<string>();
+          data.products.forEach((p: any) => {
+            if (p.category) categories.add(p.category);
+            if (p.subcategory) subcategories.add(p.subcategory);
+          });
+          const allSuggestions = Array.from(new Set([
+            ...Array.from(categories),
+            ...Array.from(subcategories)
+          ])).filter(Boolean) as string[];
+          
+          if (allSuggestions.length > 0) {
+            setDynamicSuggestions(allSuggestions);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch dynamic suggestions', err);
+      }
+    };
+    fetchSuggestions();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -229,26 +260,32 @@ export default function Header({
                 e.preventDefault();
                 if (searchQuery.trim()) {
                   onSearch(searchQuery);
+                  setSearchQuery('');
                 }
               }}
-              className="hidden lg:flex flex-1 max-w-lg mx-auto"
+              className="hidden lg:flex flex-1 max-w-lg mx-auto relative"
             >
               <div className="relative w-full group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Search className="h-4 w-4 text-charcoal/40 group-focus-within:text-gold transition-colors" />
-                </div>
+                <button
+                  type="submit"
+                  className="absolute inset-y-0 left-0 pl-4 flex items-center text-charcoal/40 hover:text-gold transition-colors z-10 cursor-pointer"
+                  aria-label="Search"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search collections..."
-                  className="block w-full bg-charcoal/[0.03] border-b border-transparent py-2.5 pl-11 pr-10 text-[13px] rounded-xl focus:outline-none focus:bg-white focus:border-gold/30 hover:bg-charcoal/[0.05] transition-all placeholder:text-charcoal/60"
+                  className="block w-full bg-charcoal/[0.03] border border-transparent py-2.5 pl-11 pr-10 text-[13px] rounded-xl focus:outline-none focus:bg-white focus:border-gold/30 focus:shadow-[0_0_0_3px_rgba(191,155,48,0.08)] hover:bg-charcoal/[0.05] transition-all placeholder:text-charcoal/50"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     className="absolute inset-y-0 right-0 pr-3 flex items-center text-charcoal/30 hover:text-gold transition-colors"
+                    aria-label="Clear search"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -256,38 +293,55 @@ export default function Header({
               </div>
 
               {/* Suggestions Dropdown */}
-              {searchQuery && searchQuery.length > 1 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gold/10 overflow-hidden animate-in fade-in slide-in-from-top-2 z-[100]">
-                  <div className="p-4 border-b border-gold/5 bg-ivory/20">
-                    <p className="text-[10px] uppercase tracking-widest font-bold text-gold">Suggested Collections</p>
-                  </div>
-                  <div className="py-2">
-                    {['Antique Gold', 'Silver Rings', 'Bridal Chokers', 'Gemstone Pendants'].filter(s => s.toLowerCase().includes(searchQuery.toLowerCase())).map((s, idx) => (
+              {searchQuery && searchQuery.length > 1 && (() => {
+                const filtered = dynamicSuggestions.filter(s => s.toLowerCase().includes(searchQuery.toLowerCase()));
+                return (
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] border border-gold/10 overflow-hidden z-[100]" style={{ animation: 'fadeSlideDown 0.2s ease-out' }}>
+                    <div className="px-4 py-3 border-b border-gold/5 bg-gradient-to-r from-ivory/40 to-transparent">
+                      <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-gold/80">Suggested Collections</p>
+                    </div>
+                    <div className="py-1 max-h-[280px] overflow-y-auto">
+                      {filtered.length > 0 ? (
+                        filtered.map((s, idx) => {
+                          const matchIdx = s.toLowerCase().indexOf(searchQuery.toLowerCase());
+                          const before = s.slice(0, matchIdx);
+                          const match = s.slice(matchIdx, matchIdx + searchQuery.length);
+                          const after = s.slice(matchIdx + searchQuery.length);
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() => {
+                                onSearch(s);
+                                setSearchQuery('');
+                              }}
+                              className="w-full text-left px-4 py-2.5 text-sm text-charcoal hover:bg-gold/5 flex items-center gap-3 transition-colors"
+                            >
+                              <Search className="w-3.5 h-3.5 text-gold/40 flex-shrink-0" />
+                              <span>{before}<strong className="text-gold">{match}</strong>{after}</span>
+                            </button>
+                          );
+                        })
+                      ) : (
+                        <div className="px-4 py-4 text-center text-charcoal/40 text-xs">
+                          No matching collections
+                        </div>
+                      )}
+                    </div>
+                    <div className="border-t border-gold/5">
                       <button
-                        key={idx}
                         onClick={() => {
-                          onSearch(s);
+                          onSearch(searchQuery);
                           setSearchQuery('');
                         }}
-                        className="w-full text-left px-4 py-3 text-sm text-charcoal hover:bg-gold/5 flex items-center gap-3 transition-colors"
+                        className="w-full text-left px-4 py-3 text-sm text-gold font-semibold bg-gold/[0.03] hover:bg-gold/[0.08] flex items-center justify-between group transition-colors"
                       >
-                        <Search className="w-3.5 h-3.5 text-gold/60" />
-                        {s}
+                        <span>Search for "<strong>{searchQuery}</strong>"</span>
+                        <ChevronDown className="w-4 h-4 -rotate-90 group-hover:translate-x-1 transition-transform" />
                       </button>
-                    ))}
-                    <button
-                      onClick={() => {
-                        onSearch(searchQuery);
-                        setSearchQuery('');
-                      }}
-                      className="w-full text-left px-4 py-3 text-sm text-gold font-bold bg-gold/5 flex items-center justify-between group"
-                    >
-                      <span>Search for "{searchQuery}"</span>
-                      <ChevronDown className="w-4 h-4 -rotate-90 group-hover:translate-x-1 transition-transform" />
-                    </button>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </form>
 
             {/* Original Right Side Icons */}

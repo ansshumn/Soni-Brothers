@@ -85,14 +85,7 @@ const generateOneGramProducts = () => {
             name: `Royal Heritage Heavy Bridal Choker Vol. ${i}`,
             description: `A stunning 1 Gram Gold plated heavy bridal choker set with traditional antique finish. Piece ${i} from our exclusive heritage collection.`,
             price: 8500 + (i * 1000),
-            images: [
-                `/images/onegram_heavy_bridal_choker_0${i}.jpg`,
-                '/images/onegram_heavy_bridal_choker_01.jpg',
-                '/images/onegram_heavy_bridal_choker_02.jpg',
-                '/images/onegram_heavy_bridal_choker_03.jpg',
-                '/images/onegram_heavy_bridal_choker_04.jpg',
-                '/images/onegram_heavy_bridal_choker_05.jpg'
-            ].filter((img, index, self) => self.indexOf(img) === index), // Unique images, current one first
+            images: [`/images/onegram_heavy_bridal_choker_0${i}.jpg`],
             category: '1Gram',
             subcategory: 'Heavy Bridal Chokers',
             metal: 'Brass with 1 Gram Gold Polish',
@@ -110,14 +103,7 @@ const generateOneGramProducts = () => {
             name: `Traditional Royal Long Haram Vol. ${i}`,
             description: `Exquisite 1 Gram Gold long haram necklace set with premium antique finish. Piece ${i} from our royal collection.`,
             price: 12500 + (i * 1200),
-            images: [
-                `/images/onegram_long_haram_0${i}.jpg`,
-                '/images/onegram_long_haram_01.jpg',
-                '/images/onegram_long_haram_02.jpg',
-                '/images/onegram_long_haram_03.jpg',
-                '/images/onegram_long_haram_04.jpg',
-                '/images/onegram_long_haram_05.jpg'
-            ].filter((img, index, self) => self.indexOf(img) === index),
+            images: [`/images/onegram_long_haram_0${i}.jpg`],
             category: '1Gram',
             subcategory: 'Long Haram Necklaces',
             metal: '1 Gram Gold Plated',
@@ -142,14 +128,7 @@ const generateOneGramProducts = () => {
                 name: `1 Gram Gold ${sub.name.slice(0, -1)} Vol. ${i}`,
                 description: `Exquisite 1 gram gold ${sub.name.toLowerCase()} featuring traditional craftsmanship and a long-lasting premium polish. Piece ${i} from our collection.`,
                 price: 3500 + (i * 1200),
-                images: [
-                    `/images/${sub.imagePrefix}_0${i}.jpg`,
-                    `/images/${sub.imagePrefix}_01.jpg`,
-                    `/images/${sub.imagePrefix}_02.jpg`,
-                    `/images/${sub.imagePrefix}_03.jpg`,
-                    `/images/${sub.imagePrefix}_04.jpg`,
-                    `/images/${sub.imagePrefix}_05.jpg`
-                ].filter((img, index, self) => self.indexOf(img) === index),
+                images: [`/images/${sub.imagePrefix}_0${i}.jpg`],
                 category: '1Gram',
                 subcategory: sub.name,
                 metal: '1 Gram Gold Plated',
@@ -179,14 +158,7 @@ const generateGiftingProducts = () => {
                 name: `Premium Gift for ${sub.name} Vol. ${i}`,
                 description: `A thoughtfully curated gift selection from Soni Brothers for ${sub.name.toLowerCase()}. Comes with premium packaging.`,
                 price: 5000 + (i * 2500),
-                images: [
-                    `/images/${sub.prefix}_0${i}.jpg`,
-                    `/images/${sub.prefix}_01.jpg`,
-                    `/images/${sub.prefix}_02.jpg`,
-                    `/images/${sub.prefix}_03.jpg`,
-                    `/images/${sub.prefix}_04.jpg`,
-                    `/images/${sub.prefix}_05.jpg`
-                ].filter((img, index, self) => self.indexOf(img) === index),
+                images: [`/images/${sub.prefix}_0${i}.jpg`],
                 category: 'Gifting',
                 subcategory: sub.name,
                 metal: '925 Silver / 18K Gold',
@@ -220,14 +192,7 @@ const generateGemstoneProducts = () => {
                 name: `Natural Certified ${sub.name.replace(/\s*\(.*?\)/, '')} Vol. ${i}`,
                 description: `Authentic, lab-certified natural ${sub.name.toLowerCase()} set in premium metal. Carefully curated for astrological and aesthetic benefits.`,
                 price: 15000 + (i * 5000),
-                images: [
-                    `/images/${sub.prefix}_0${i}.jpg`,
-                    `/images/${sub.prefix}_01.jpg`,
-                    `/images/${sub.prefix}_02.jpg`,
-                    `/images/${sub.prefix}_03.jpg`,
-                    `/images/${sub.prefix}_04.jpg`,
-                    `/images/${sub.prefix}_05.jpg`
-                ].filter((img, index, self) => self.indexOf(img) === index),
+                images: [`/images/${sub.prefix}_0${i}.jpg`],
                 category: 'GemStone',
                 subcategory: sub.name,
                 metal: '18K Gold / 925 Silver',

@@ -8,6 +8,7 @@ export interface CartItem {
   quantity: number;
   metal?: string;
   size?: string;
+  weight?: string;
 }
 
 interface CartContextType {

@@ -52,15 +52,20 @@ function AppContent() {
     const handleNavToCorporate = () => setCurrentPage('corporate');
     const handleOpenInquiry = () => setIsCorporateModalOpen(true);
     const handleOpenCart = () => setIsCartOpen(true);
+    const handleOpenCheckout = () => {
+      window.dispatchEvent(new Event('cart-trigger-checkout'));
+    };
 
     window.addEventListener('nav-to-corporate', handleNavToCorporate);
     window.addEventListener('open-corporate-inquiry', handleOpenInquiry);
     window.addEventListener('open-cart', handleOpenCart);
+    window.addEventListener('open-checkout', handleOpenCheckout);
 
     return () => {
       window.removeEventListener('nav-to-corporate', handleNavToCorporate);
       window.removeEventListener('open-corporate-inquiry', handleOpenInquiry);
       window.removeEventListener('open-cart', handleOpenCart);
+      window.removeEventListener('open-checkout', handleOpenCheckout);
     };
   }, [currentPage]);
 
