@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, Package, ShoppingCart, Users, Gem, Gift, Star, BarChart3, Settings, LogOut, Menu, Bell, Search, AlertCircle, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingCart, Users, Gem, Gift, Star, Heart, BarChart3, Settings, LogOut, Menu, Bell, Search, AlertCircle, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
@@ -11,6 +11,8 @@ import GiftCards from './pages/GiftCards';
 import Reviews from './pages/Reviews';
 import Analytics from './pages/Analytics';
 import SettingsPage from './pages/Settings';
+import CraftsmanshipManager from './pages/CraftsmanshipManager';
+import { PlayCircle } from 'lucide-react';
 
 export default function AdminLayout() {
     const { user, login, logout } = useAuth();
@@ -19,6 +21,9 @@ export default function AdminLayout() {
     const [activePage, setActivePage] = useState(() => {
         const path = window.location.pathname;
         if (path.includes('/products')) return 'products';
+        if (path.includes('/wedding')) return 'wedding';
+        if (path.includes('/gifting')) return 'gifting';
+        if (path.includes('/dailywear')) return 'dailywear';
         if (path.includes('/orders')) return 'orders';
         return 'dashboard';
     });
@@ -103,6 +108,9 @@ export default function AdminLayout() {
     const navItems = [
         { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '' },
         { id: 'products', label: 'Products', icon: Package, path: '/products' },
+        { id: 'wedding', label: 'Wedding', icon: Star, path: '/wedding' },
+        { id: 'gifting', label: 'Gifting', icon: Gift, path: '/gifting' },
+        { id: 'dailywear', label: 'Dailywear', icon: Star, path: '/dailywear' },
         { id: 'new-arrivals', label: 'New Arrivals', icon: Sparkles, path: '/new-arrivals' },
         { id: 'orders', label: 'Orders', icon: ShoppingCart, path: '/orders' },
         { id: 'customers', label: 'Customers', icon: Users, path: '/customers' },
@@ -111,6 +119,7 @@ export default function AdminLayout() {
         { id: 'reviews', label: 'Reviews', icon: Star, path: '/reviews' },
         { id: 'analytics', label: 'Analytics', icon: BarChart3, path: '/analytics' },
         { id: 'settings', label: 'Settings', icon: Settings, path: '/settings' },
+        { id: 'craftsmanship', label: 'Craftsmanship Video', icon: PlayCircle, path: '/craftsmanship' }
     ];
 
     return (
@@ -183,6 +192,9 @@ export default function AdminLayout() {
                 <div className="flex-1 overflow-auto p-6 bg-cream">
                     {activePage === 'dashboard' && <Dashboard />}
                     {activePage === 'products' && <Products />}
+                    {activePage === 'wedding' && <Products filterCategory='Wedding' />}
+                    {activePage === 'gifting' && <Products filterCategory='Gifting' />}
+                    {activePage === 'dailywear' && <Products filterCategory='Dailywear' />}
                     {activePage === 'new-arrivals' && <NewArrivalsManager />}
                     {activePage === 'orders' && <Orders />}
                     {activePage === 'customers' && <Customers />}
@@ -191,6 +203,7 @@ export default function AdminLayout() {
                     {activePage === 'reviews' && <Reviews />}
                     {activePage === 'analytics' && <Analytics />}
                     {activePage === 'settings' && <SettingsPage />}
+                    {activePage === 'craftsmanship' && <CraftsmanshipManager />}
                 </div>
             </main>
         </div>

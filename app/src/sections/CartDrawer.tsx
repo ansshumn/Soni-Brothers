@@ -166,7 +166,7 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
               </span>
             </div>
           </div>
-          <button onClick={onClose} className={`p-2 ${t.textMuted} hover:${t.textMain} transition-colors`}>
+          <button onClick={onClose} aria-label="Close cart" className={`p-2 ${t.textMuted} hover:${t.textMain} transition-colors`}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -175,18 +175,21 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
         <div className="flex-1 overflow-auto p-6 scrollbar-hide">
           {cartItems.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-10">
-              <div className={`w-24 h-24 ${t.cardBg} rounded-full flex items-center justify-center mb-6`}>
-                <ShoppingBag className={`w-10 h-10 ${t.textAccent} opacity-50`} />
+              <div className="w-32 h-32 rounded-full overflow-hidden mb-8 shadow-xl shadow-gold/10 border border-gold/20">
+                <img src="/images/campaign_portrait.jpg" alt="Empty Bag Inspiration" className="w-full h-full object-cover grayscale opacity-80 hover:grayscale-0 transition-all duration-700" />
               </div>
-              <p className={`${t.textMain} font-serif text-2xl mb-2`}>Your bag is empty</p>
+              <h3 className={`${t.textMain} font-serif text-3xl mb-3`}>Your Bag is <span className="text-[#C9A14A] italic">Empty</span></h3>
+              <p className={`${t.textMuted} text-sm mb-10 leading-relaxed`}>
+                "True luxury takes time to discover. Explore our masterfully crafted collections."
+              </p>
               <button
                 onClick={() => {
                   if (onShopClick) onShopClick();
                   onClose();
                 }}
-                className={`w-full py-4 ${t.btnOutline} rounded-full font-bold tracking-widest`}
+                className={`w-full py-4 ${t.btnOutline} rounded-full font-bold tracking-widest uppercase text-xs`}
               >
-                START SHOPPING
+                Discover Collections
               </button>
             </div>
           ) : (
@@ -216,6 +219,7 @@ export default function CartDrawer({ isOpen, onClose, onProductClick, onShopClic
                           {item.name}
                         </h3>
                         <button
+                          aria-label={`Remove ${item.name} from cart`}
                           onClick={() => removeFromCart(item.id)}
                           className={`${t.textMuted} hover:text-red-500 transition-colors ${t.bg} shadow-sm rounded-full p-1 opacity-0 group-hover:opacity-100 border ${t.borderLight}`}
                         >

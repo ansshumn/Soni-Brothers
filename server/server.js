@@ -20,7 +20,9 @@ app.use(cors({
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
     credentials: true
 }));
-app.use(helmet());
+app.use(helmet({
+    crossOriginResourcePolicy: false,
+}));
 
 // Rate Limiting
 const limiter = rateLimit({
@@ -45,6 +47,10 @@ app.use('/api/gift-cards', require('./routes/giftCardRoutes'));
 app.use('/api/bespoke', require('./routes/bespokeRoutes'));
 app.use('/api/reviews', require('./routes/reviewRoutes'));
 app.use('/api/coupon', require('./routes/couponRoutes'));
+app.use('/api/settings', require('./routes/settingRoutes'));
+
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
 const { getNewArrivals } = require('./controllers/productController');
 app.get('/api/new-arrivals', getNewArrivals);

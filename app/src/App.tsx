@@ -21,6 +21,8 @@ import WishlistDrawer from './sections/WishlistDrawer';
 import CustomizationPage from './sections/CustomizationPage';
 import AccountPage from './sections/AccountPage';
 import MayshaSilverSection from './sections/MayshaSilverSection';
+import CraftsmanshipPage from './sections/CraftsmanshipPage';
+import BackToHome from './components/BackToHome';
 
 import { CartProvider, useCart } from './context/CartContext';
 
@@ -29,7 +31,7 @@ import { AuthProvider } from './context/AuthContext';
 import AdminLayout from './admin/AdminLayout';
 
 function AppContent() {
-  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'corporate' | 'customization' | 'gifting' | 'account' | 'maysha'>('home');
+  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'corporate' | 'customization' | 'gifting' | 'account' | 'maysha' | 'craftsmanship'>('home');
   const [accountTab, setAccountTab] = useState<'profile' | 'orders' | 'addresses' | 'track' | 'goldcoins'>('profile');
 
   const [previousPage, setPreviousPage] = useState<'home' | 'shop'>('home');
@@ -138,7 +140,7 @@ function AppContent() {
               onProductClick={handleProductClick}
               onShopClick={() => handleShopClick(undefined, undefined, undefined, undefined, undefined, true)}
             />
-            <AtelierSection />
+            <AtelierSection onProcessClick={() => setCurrentPage('craftsmanship')} />
             <CollectionGrid
               onProductClick={handleProductClick}
               onShopClick={() => handleShopClick()}
@@ -153,19 +155,23 @@ function AppContent() {
         )}
 
         {currentPage === 'shop' && (
-          <ShopPage
-            onProductClick={handleProductClick}
-            onHomeClick={handleHomeClick}
-            initialFilter={shopFilter}
-            onMayshaClick={() => {
-              window.scrollTo(0, 0);
-              setCurrentPage('maysha');
-            }}
-          />
+          <>
+            <BackToHome onClick={handleHomeClick} />
+            <ShopPage
+              onProductClick={handleProductClick}
+              onHomeClick={handleHomeClick}
+              initialFilter={shopFilter}
+              onMayshaClick={() => {
+                window.scrollTo(0, 0);
+                setCurrentPage('maysha');
+              }}
+            />
+          </>
         )}
 
         {currentPage === 'maysha' && (
           <div className="pt-20">
+            <BackToHome onClick={handleHomeClick} />
             <MayshaSilverSection
               onProductClick={handleProductClick}
               onShopClick={handleShopClick}
@@ -196,14 +202,18 @@ function AppContent() {
 
 
         {currentPage === 'gifting' && (
-          <GiftingSection 
-            onShopClick={handleShopClick} 
-            onInquiryClick={() => setIsCorporateModalOpen(true)} 
-          />
+          <>
+            <BackToHome onClick={handleHomeClick} />
+            <GiftingSection 
+              onShopClick={handleShopClick} 
+              onInquiryClick={() => setIsCorporateModalOpen(true)} 
+            />
+          </>
         )}
 
         {currentPage === 'corporate' && (
           <div className="pt-40 pb-20 px-4 min-h-screen bg-cream flex flex-col items-center justify-center text-center">
+            <div style={{ position: 'absolute', top: '90px', left: 0, width: '100%' }}><BackToHome onClick={handleHomeClick} /></div>
             <h1 className="font-serif text-6xl text-charcoal mb-6">Corporate <span className="text-gold italic">Gifting</span></h1>
             <p className="text-warm-gray mb-16 max-w-2xl text-xl leading-relaxed">Elevate your corporate gifting experience with Soni Brothers. We provide bespoke jewellery gifting solutions for employees, partners, and events.</p>
             <div className="grid md:grid-cols-3 gap-12 max-w-7xl w-full mb-16">
@@ -231,11 +241,18 @@ function AppContent() {
         )}
 
         {currentPage === 'account' && (
-          <AccountPage 
-            onBack={() => setCurrentPage('home')} 
-            initialTab={accountTab}
-          />
+          <>
+            <BackToHome onClick={handleHomeClick} />
+            <AccountPage 
+              onBack={() => setCurrentPage('home')} 
+              initialTab={accountTab}
+            />
+          </>
         )}
+        {currentPage === 'craftsmanship' && (
+          <CraftsmanshipPage onBack={() => setCurrentPage('home')} />
+        )}
+
 
 
 

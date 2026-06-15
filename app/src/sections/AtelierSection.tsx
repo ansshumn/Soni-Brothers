@@ -5,14 +5,38 @@ import { ArrowRight, Diamond, X } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function AtelierSection() {
+interface AtelierSectionProps {
+  onProcessClick?: () => void;
+}
+
+export default function AtelierSection({ onProcessClick }: AtelierSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [showToast, setShowToast] = useState(false);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchVideo = async () => {
+      try {
+        const res = await fetch('http://localhost:5000/api/settings/craftsmanshipVideo');
+        if (res.ok) {
+          const data = await res.json();
+          setVideoUrl(data.value);
+        }
+      } catch (err) {
+        console.error('Failed to fetch craftsmanship video:', err);
+      }
+    };
+    fetchVideo();
+  }, []);
 
   const handleProcessClick = () => {
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 4000);
+    if (videoUrl && onProcessClick) {
+      onProcessClick();
+    } else {
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 4000);
+    }
   };
 
   useEffect(() => {
@@ -104,6 +128,7 @@ export default function AtelierSection() {
                 <img 
                   src="/images/atelier_workshop.jpg"
                   alt="Jewellery Workshop"
+                  loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-[20s] group-hover:scale-110 ease-linear"
                   onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1618337775537-88e8ab3c914b?q=80&w=2000&auto=format&fit=crop' }}
                 />

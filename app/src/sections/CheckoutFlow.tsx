@@ -96,23 +96,23 @@ export default function CheckoutFlow({ isOpen, onClose, totalAmount }: CheckoutF
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <div className="space-y-2">
                                     <label className="text-[10px] uppercase tracking-widest font-black text-warm-gray">Full Name</label>
-                                    <input required value={address.fullName} onChange={e => setAddress({...address, fullName: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="Enter name" />
+                                    <input autoComplete="name" required value={address.fullName} onChange={e => setAddress({...address, fullName: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="Enter name" />
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-[10px] uppercase tracking-widest font-black text-warm-gray">Phone Number</label>
-                                    <input required value={address.phone} onChange={e => setAddress({...address, phone: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="+91" />
+                                    <input autoComplete="tel" required value={address.phone} onChange={e => setAddress({...address, phone: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="+91" />
                                 </div>
                                 <div className="md:col-span-2 space-y-2">
                                     <label className="text-[10px] uppercase tracking-widest font-black text-warm-gray">Street Address</label>
-                                    <input required value={address.street} onChange={e => setAddress({...address, street: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="Apt, Building, Street" />
+                                    <input autoComplete="street-address" required value={address.street} onChange={e => setAddress({...address, street: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="Apt, Building, Street" />
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-[10px] uppercase tracking-widest font-black text-warm-gray">City</label>
-                                    <input required value={address.city} onChange={e => setAddress({...address, city: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="City" />
+                                    <input autoComplete="address-level2" required value={address.city} onChange={e => setAddress({...address, city: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="City" />
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-[10px] uppercase tracking-widest font-black text-warm-gray">Pincode</label>
-                                    <input required value={address.pincode} onChange={e => setAddress({...address, pincode: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="000 000" />
+                                    <input autoComplete="postal-code" required value={address.pincode} onChange={e => setAddress({...address, pincode: e.target.value})} className="w-full border-0 border-b border-gold/20 focus:border-gold py-2 text-sm focus:ring-0 bg-transparent" placeholder="000 000" />
                                 </div>
                             </div>
                         </div>
@@ -206,11 +206,10 @@ export default function CheckoutFlow({ isOpen, onClose, totalAmount }: CheckoutF
                                     <ShieldCheck className="w-4 h-4 text-green-600" />
                                     SSL Secured Checkout
                                 </div>
-                                <div className="flex items-center gap-4 grayscale opacity-60">
-                                    {/* Abstract icons representing payment methods */}
-                                    <div className="flex gap-1"><div className="w-6 h-6 rounded-full bg-red-500"></div><div className="w-6 h-6 rounded-full bg-orange-400 -ml-3"></div></div>
-                                    <div className="text-xs font-black italic text-blue-800 tracking-tighter">VISA</div>
-                                    <div className="text-xs font-black italic text-blue-500 tracking-tighter">UPI</div>
+                                <div className="flex items-center gap-4 opacity-50">
+                                    <div className="text-[10px] font-black tracking-widest uppercase border border-warm-gray/30 px-3 py-1 rounded-sm text-charcoal">MasterCard</div>
+                                    <div className="text-[10px] font-black tracking-widest uppercase border border-warm-gray/30 px-3 py-1 rounded-sm text-charcoal">VISA</div>
+                                    <div className="text-[10px] font-black tracking-widest uppercase border border-warm-gray/30 px-3 py-1 rounded-sm text-charcoal">UPI</div>
                                 </div>
                             </div>
                         )}

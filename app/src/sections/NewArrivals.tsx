@@ -25,11 +25,17 @@ export default function NewArrivals({ onProductClick, onShopClick }: NewArrivals
         const res = await fetch('http://localhost:5000/api/new-arrivals');
         const data = await res.json();
         if (res.ok && data.products?.length > 0) {
-          const mapped = data.products.map((p: any) => ({
+          let mapped = data.products.map((p: any) => ({
             ...p,
             id: p._id,
             image: p.images?.[0] || '/images/placeholder.jpg'
           }));
+          
+          // Pad with fallbacks if we have less than 2 products, to prevent duplicating the first one
+          if (mapped.length === 1) {
+            mapped.push({ id: 'fallback-2', name: 'Station Mangalsutra', category: 'Gold', subcategory: 'Mangalsutras', image: '/images/new_arrival_right.jpg', isNewArrival: true, price: 45000 });
+          }
+
           setProducts(mapped);
         } else {
           // Fallback to exactly what's in the reference if empty/fail

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Plus, Filter, Edit, Trash2, X, Image as ImageIcon, Upload, Loader2 } from 'lucide-react';
 
-export default function Products() {
+export default function Products({ filterGender, filterCategory }: { filterGender?: 'her' | 'him', filterCategory?: string }) {
     const [products, setProducts] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -25,7 +25,8 @@ export default function Products() {
         purity: '22K',
         tags: '',
         image: '',
-        isNewArrival: false
+        isNewArrival: false,
+
     });
 
     const resizeImage = (base64Str: string, maxWidth = 800): Promise<string> => {
@@ -46,7 +47,6 @@ export default function Products() {
                 canvas.height = height;
                 const ctx = canvas.getContext('2d');
                 ctx?.drawImage(img, 0, 0, width, height);
-                // Use higher quality for DB storage
                 resolve(canvas.toDataURL('image/jpeg', 0.8));
             };
             img.onerror = () => resolve(base64Str);
@@ -74,7 +74,27 @@ export default function Products() {
             const res = await fetch(url);
             const data = await res.json();
             if (res.ok) {
-                setProducts(data.products || []);
+                let fetched = data.products || [];
+                // Apply gender filter if provided
+                if (filterGender) {
+                    fetched = fetched.filter((p: any) => p.gender === filterGender || p.category === 'Dailywear');
+                }
+                // Apply category filter if provided
+                if (filterCategory) {
+                    fetched = fetched.filter((p: any) => {
+                        if (filterCategory === 'Dailywear') {
+                            const isDaily = p.category === 'Dailywear' ||
+                                (p.subcategory && p.subcategory.toLowerCase().includes('dailywear')) ||
+                                (p.subcategory && p.subcategory.toLowerCase().includes('daily wear')) ||
+                                (p.tags && p.tags.some((t: string) => t.toLowerCase().includes('dailywear') || t.toLowerCase().includes('daily wear'))) ||
+                                (p.name && p.name.toLowerCase().includes('daily wear'));
+                            return isDaily;
+                        }
+                        const cat = filterCategory.toLowerCase();
+                        return p.category?.toLowerCase() === cat;
+                    });
+                }
+                setProducts(fetched);
             }
         } catch (err) {
             console.error('Error fetching admin products:', err);
@@ -84,13 +104,12 @@ export default function Products() {
     };
 
     useEffect(() => {
-        // Debounce search
         const delayDebounceFn = setTimeout(() => {
             fetchProducts(searchTerm);
         }, 500);
 
         return () => clearTimeout(delayDebounceFn);
-    }, [searchTerm]);
+    }, [searchTerm, filterGender, filterCategory]);
 
     const openAddModal = () => {
         setEditingProduct(null);
@@ -107,7 +126,8 @@ export default function Products() {
             purity: '22K',
             tags: '',
             image: '',
-            isNewArrival: false
+            isNewArrival: false,
+
         });
         setIsAddModalOpen(true);
     };
@@ -127,7 +147,8 @@ export default function Products() {
             purity: (product.purity || product.metal?.split(' ')[0] || '22K').toString(),
             tags: product.tags?.join(', ') || '',
             image: product.images?.[0] || product.image || '',
-            isNewArrival: product.isNewArrival || false
+            isNewArrival: product.isNewArrival || false,
+
         });
         setIsAddModalOpen(true);
     };
@@ -166,7 +187,8 @@ export default function Products() {
                 size: formData.size,
                 tags: formData.tags.split(',').map(t => t.trim()).filter(t => t),
                 images: formData.image ? [formData.image] : [],
-                isNewArrival: formData.isNewArrival
+                isNewArrival: formData.isNewArrival,
+
             };
 
             const url = editingProduct 
@@ -202,7 +224,6 @@ export default function Products() {
 
     return (
         <div className="space-y-6">
-            {/* Top Bar */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                     <div className="relative w-full sm:w-80">
@@ -224,7 +245,6 @@ export default function Products() {
                 </button>
             </div>
 
-            {/* Products Table */}
             <div className="bg-white border border-[#E8E0D0] rounded-xl shadow-sm overflow-hidden auto-rows-max">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm text-charcoal whitespace-nowrap">
@@ -233,6 +253,7 @@ export default function Products() {
                                 <th className="px-6 py-4 font-medium w-16">Image</th>
                                 <th className="px-6 py-4 font-medium">Product Details</th>
                                 <th className="px-6 py-4 font-medium">Category</th>
+
                                 <th className="px-6 py-4 font-medium">Price</th>
                                 <th className="px-6 py-4 font-medium">Stock</th>
                                 <th className="px-6 py-4 font-medium text-right">Actions</th>
@@ -306,21 +327,8 @@ export default function Products() {
                         </tbody>
                     </table>
                 </div>
-
-                {/* Pagination mock */}
-                {!loading && products.length > 0 && (
-                    <div className="p-4 border-t border-[#E8E0D0] bg-[#fcfaf5] flex items-center justify-between text-sm text-warm-gray">
-                        <p>Showing {products.length} entries</p>
-                        <div className="flex gap-2">
-                            <button className="px-3 py-1 bg-white border border-[#E8E0D0] rounded shadow-sm hover:text-gold disabled:opacity-50">Prev</button>
-                            <button className="px-3 py-1 bg-gold text-white border border-gold rounded shadow-sm">1</button>
-                            <button className="px-3 py-1 bg-white border border-[#E8E0D0] rounded shadow-sm hover:text-gold disabled:opacity-50">Next</button>
-                        </div>
-                    </div>
-                )}
             </div>
 
-            {/* Add/Edit Product Modal */}
             {isAddModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/80 overflow-y-auto">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-8 relative">
@@ -332,9 +340,7 @@ export default function Products() {
                         </div>
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                                {/* Left Column: Basic Info */}
                                 <div className="lg:col-span-2 space-y-6">
-                                    {/* 1. Basic Info */}
                                     <div className="bg-gray-50 p-6 rounded-xl border border-gray-100">
                                         <h3 className="text-sm font-bold uppercase tracking-widest text-charcoal mb-4">1. Basic Information</h3>
                                         <div className="space-y-4">
@@ -356,6 +362,9 @@ export default function Products() {
                                                         <option value="GemStone">Gem Stone</option>
                                                         <option value="Gifting">Gifting</option>
                                                         <option value="Wedding">Wedding</option>
+                                                        <option value="ForHer">For Her</option>
+                                                        <option value="ForHim">For Him</option>
+                                                        <option value="Dailywear">Dailywear</option>
                                                     </select>
                                                 </div>
                                                 <div>
