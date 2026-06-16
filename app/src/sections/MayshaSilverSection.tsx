@@ -18,6 +18,7 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
   const storyRef = useRef<HTMLDivElement>(null);
   const productsRef = useRef<HTMLDivElement>(null);
   const [activeProduct, setActiveProduct] = useState(0);
+  const [isExpanded, setIsExpanded] = useState(false);
   const { addToCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
 
@@ -248,7 +249,10 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
               </p>
 
               <button
-                onClick={() => onShopClick('Silver', 'Maysha 92.5 Premium Silver', undefined, undefined, undefined, undefined, true)}
+                onClick={() => {
+                  setIsExpanded(true);
+                  productsRef.current?.scrollIntoView({ behavior: 'smooth' });
+                }}
                 className="mt-10 group flex items-center gap-3 font-maysha-body text-[11px] uppercase tracking-[0.3em] font-medium transition-all duration-500"
                 style={{ color: 'var(--maysha-accent)' }}
               >
@@ -414,154 +418,248 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
               </div>
             </div>
           </div>
-
-          {/* ── Horizontal Scroll Slider + Show All Toggle ── */}
-          <div className="flex items-center justify-between mb-6">
+          {/* ── Horizontal Scroll Slider OR Grid Layout + Show All Toggle ── */}
+          <div className="flex items-center justify-between mb-6 mt-12">
             <div className="flex items-center gap-3">
-              <button
-                onClick={() => {
-                  const el = document.getElementById('maysha-slider');
-                  if (el) el.scrollBy({ left: -320, behavior: 'smooth' });
-                }}
-                className="w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110"
-                style={{ background: 'rgba(184,169,212,0.12)', border: '1px solid rgba(184,169,212,0.15)', color: 'var(--maysha-accent)' }}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-              </button>
-              <button
-                onClick={() => {
-                  const el = document.getElementById('maysha-slider');
-                  if (el) el.scrollBy({ left: 320, behavior: 'smooth' });
-                }}
-                className="w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110"
-                style={{ background: 'rgba(184,169,212,0.12)', border: '1px solid rgba(184,169,212,0.15)', color: 'var(--maysha-accent)' }}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-              </button>
+              {!isExpanded && (
+                <>
+                  <button
+                    onClick={() => {
+                      const el = document.getElementById('maysha-slider');
+                      if (el) el.scrollBy({ left: -320, behavior: 'smooth' });
+                    }}
+                    className="w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110"
+                    style={{ background: 'rgba(184,169,212,0.12)', border: '1px solid rgba(184,169,212,0.15)', color: 'var(--maysha-accent)' }}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button
+                    onClick={() => {
+                      const el = document.getElementById('maysha-slider');
+                      if (el) el.scrollBy({ left: 320, behavior: 'smooth' });
+                    }}
+                    className="w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110"
+                    style={{ background: 'rgba(184,169,212,0.12)', border: '1px solid rgba(184,169,212,0.15)', color: 'var(--maysha-accent)' }}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </>
+              )}
             </div>
             <button
-              onClick={() => onShopClick('Silver', 'Maysha 92.5 Premium Silver', undefined, undefined, undefined, undefined, true)}
+              onClick={() => setIsExpanded(!isExpanded)}
               className="group flex items-center gap-2 px-6 py-2.5 rounded-full font-maysha-body text-[10px] uppercase tracking-[0.25em] font-semibold transition-all duration-500"
               style={{ background: 'rgba(184,169,212,0.1)', border: '1px solid rgba(184,169,212,0.2)', color: 'var(--maysha-accent)' }}
               onMouseEnter={e => { e.currentTarget.style.background = 'linear-gradient(135deg, var(--maysha-accent), var(--maysha-rose))'; e.currentTarget.style.color = '#1A1520'; }}
               onMouseLeave={e => { e.currentTarget.style.background = 'rgba(184,169,212,0.1)'; e.currentTarget.style.color = 'var(--maysha-accent)'; }}
             >
-              Show All <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              {isExpanded ? 'Show Less' : 'Show All'} 
+              {isExpanded ? (
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:rotate-90 transition-transform duration-300"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              ) : (
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              )}
             </button>
           </div>
 
-          {/* Horizontal slider */}
-          <div
-            id="maysha-slider"
-            className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {mayshaProducts.filter((_, i) => i !== activeProduct).map((product) => {
-              const inWishlist = isInWishlist(product.id);
-              return (
-                <div
-                  key={product.id}
-                  className="maysha-product group cursor-pointer maysha-card-glass rounded-2xl overflow-hidden flex-shrink-0 snap-start"
-                  style={{ width: '280px' }}
-                  onClick={() => onProductClick(product)}
-                >
-                  <div className="relative aspect-[3/4] overflow-hidden">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      onError={(e) => { e.currentTarget.src = '/images/placeholder.jpg' }}
-                    />
-                    <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 30%, rgba(26,21,32,0.95) 100%)' }} />
+          {isExpanded ? (
+            /* ── Expanded Grid of all products ── */
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 animate-in fade-in duration-500">
+              {mayshaProducts.filter((_, i) => i !== activeProduct).map((product) => {
+                const inWishlist = isInWishlist(product.id);
+                return (
+                  <div
+                    key={product.id}
+                    className="maysha-product group cursor-pointer maysha-card-glass rounded-2xl overflow-hidden"
+                    onClick={() => onProductClick(product)}
+                  >
+                    <div className="relative aspect-[3/4] overflow-hidden">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        onError={(e) => { e.currentTarget.src = '/images/placeholder.jpg' }}
+                      />
+                      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 30%, rgba(26,21,32,0.95) 100%)' }} />
 
-                    {/* Tag */}
-                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[7px] font-maysha-body uppercase tracking-[0.2em] font-bold backdrop-blur-md"
-                      style={{ background: 'rgba(184,169,212,0.2)', color: 'var(--maysha-platinum)', border: '1px solid rgba(184,169,212,0.15)' }}>
-                      {product.tag}
+                      {/* Tag */}
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[7px] font-maysha-body uppercase tracking-[0.2em] font-bold backdrop-blur-md"
+                        style={{ background: 'rgba(184,169,212,0.2)', color: 'var(--maysha-platinum)', border: '1px solid rgba(184,169,212,0.15)' }}>
+                        {product.tag}
+                      </div>
+
+                      {/* Wishlist */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          inWishlist ? removeFromWishlist(product.id) : addToWishlist(product);
+                        }}
+                        className={`absolute top-3 right-3 w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300
+                          ${inWishlist ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0'}`}
+                        style={{
+                          background: 'rgba(255,255,255,0.08)',
+                          border: '1px solid rgba(255,255,255,0.1)',
+                          color: inWishlist ? 'var(--maysha-rose)' : 'white'
+                        }}
+                      >
+                        <Heart className="w-3.5 h-3.5" fill={inWishlist ? 'currentColor' : 'none'} />
+                      </button>
+
+                      {/* Quick add button */}
+                      <button
+                        onClick={(e) => { e.stopPropagation(); addToCart(product); }}
+                        className="absolute bottom-4 left-4 right-4 py-3 rounded-xl font-maysha-body text-[9px] uppercase tracking-[0.2em] font-semibold flex items-center justify-center gap-2 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 backdrop-blur-md"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(184,169,212,0.9), rgba(212,169,184,0.9))',
+                          color: '#1A1520'
+                        }}
+                      >
+                        <ShoppingBag className="w-3 h-3" /> Add to Bag
+                      </button>
                     </div>
 
-                    {/* Wishlist */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        inWishlist ? removeFromWishlist(product.id) : addToWishlist(product);
-                      }}
-                      className={`absolute top-3 right-3 w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300
-                        ${inWishlist ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0'}`}
-                      style={{
-                        background: 'rgba(255,255,255,0.08)',
-                        border: '1px solid rgba(255,255,255,0.1)',
-                        color: inWishlist ? 'var(--maysha-rose)' : 'white'
-                      }}
-                    >
-                      <Heart className="w-3.5 h-3.5" fill={inWishlist ? 'currentColor' : 'none'} />
-                    </button>
-
-                    {/* Quick add button */}
-                    <button
-                      onClick={(e) => { e.stopPropagation(); addToCart(product); }}
-                      className="absolute bottom-4 left-4 right-4 py-3 rounded-xl font-maysha-body text-[9px] uppercase tracking-[0.2em] font-semibold flex items-center justify-center gap-2 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 backdrop-blur-md"
-                      style={{
-                        background: 'linear-gradient(135deg, rgba(184,169,212,0.9), rgba(212,169,184,0.9))',
-                        color: '#1A1520'
-                      }}
-                    >
-                      <ShoppingBag className="w-3 h-3" /> Add to Bag
-                    </button>
-                  </div>
-
-                  {/* Card info */}
-                  <div className="p-4 text-center">
-                    <h4 className="font-maysha-display text-sm sm:text-base text-white/90 group-hover:text-white transition-colors mb-2 truncate">
-                      {product.name}
-                    </h4>
-                    <div className="flex items-center justify-center gap-2">
-                      <span className="font-maysha-body text-sm font-medium" style={{ color: 'var(--maysha-accent)' }}>
-                        ₹{product.price.toLocaleString()}
-                      </span>
-                      <span className="font-maysha-body text-[10px] text-white/25 line-through">
-                        ₹{product.originalPrice.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex items-center justify-center gap-1.5">
-                      <span className="w-1 h-1 rounded-full" style={{ background: 'var(--maysha-accent)', opacity: 0.5 }}></span>
-                      <span className="font-maysha-body text-[8px] uppercase tracking-[0.2em] text-white/30 font-medium">
-                        925 Sterling Silver
-                      </span>
-                      <span className="w-1 h-1 rounded-full" style={{ background: 'var(--maysha-accent)', opacity: 0.5 }}></span>
+                    {/* Card info */}
+                    <div className="p-4 text-center">
+                      <h4 className="font-maysha-display text-sm sm:text-base text-white/90 group-hover:text-white transition-colors mb-2 truncate">
+                        {product.name}
+                      </h4>
+                      <div className="flex items-center justify-center gap-2">
+                        <span className="font-maysha-body text-sm font-medium" style={{ color: 'var(--maysha-accent)' }}>
+                          ₹{product.price.toLocaleString()}
+                        </span>
+                        <span className="font-maysha-body text-[10px] text-white/25 line-through">
+                          ₹{product.originalPrice.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-center gap-1.5">
+                        <span className="w-1 h-1 rounded-full" style={{ background: 'var(--maysha-accent)', opacity: 0.5 }}></span>
+                        <span className="font-maysha-body text-[8px] uppercase tracking-[0.2em] text-white/30 font-medium">
+                          925 Sterling Silver
+                        </span>
+                        <span className="w-1 h-1 rounded-full" style={{ background: 'var(--maysha-accent)', opacity: 0.5 }}></span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* ── Horizontal Scroll Slider ── */
+            <div
+              id="maysha-slider"
+              className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            >
+              {mayshaProducts.filter((_, i) => i !== activeProduct).map((product) => {
+                const inWishlist = isInWishlist(product.id);
+                return (
+                  <div
+                    key={product.id}
+                    className="maysha-product group cursor-pointer maysha-card-glass rounded-2xl overflow-hidden flex-shrink-0 snap-start"
+                    style={{ width: '280px' }}
+                    onClick={() => onProductClick(product)}
+                  >
+                    <div className="relative aspect-[3/4] overflow-hidden">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        onError={(e) => { e.currentTarget.src = '/images/placeholder.jpg' }}
+                      />
+                      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 30%, rgba(26,21,32,0.95) 100%)' }} />
+
+                      {/* Tag */}
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[7px] font-maysha-body uppercase tracking-[0.2em] font-bold backdrop-blur-md"
+                        style={{ background: 'rgba(184,169,212,0.2)', color: 'var(--maysha-platinum)', border: '1px solid rgba(184,169,212,0.15)' }}>
+                        {product.tag}
+                      </div>
+
+                      {/* Wishlist */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          inWishlist ? removeFromWishlist(product.id) : addToWishlist(product);
+                        }}
+                        className={`absolute top-3 right-3 w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300
+                          ${inWishlist ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0'}`}
+                        style={{
+                          background: 'rgba(255,255,255,0.08)',
+                          border: '1px solid rgba(255,255,255,0.1)',
+                          color: inWishlist ? 'var(--maysha-rose)' : 'white'
+                        }}
+                      >
+                        <Heart className="w-3.5 h-3.5" fill={inWishlist ? 'currentColor' : 'none'} />
+                      </button>
+
+                      {/* Quick add button */}
+                      <button
+                        onClick={(e) => { e.stopPropagation(); addToCart(product); }}
+                        className="absolute bottom-4 left-4 right-4 py-3 rounded-xl font-maysha-body text-[9px] uppercase tracking-[0.2em] font-semibold flex items-center justify-center gap-2 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 backdrop-blur-md"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(184,169,212,0.9), rgba(212,169,184,0.9))',
+                          color: '#1A1520'
+                        }}
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" /> Add to Bag
+                      </button>
+                    </div>
+
+                    {/* Card info */}
+                    <div className="p-4 text-center">
+                      <h4 className="font-maysha-display text-sm sm:text-base text-white/90 group-hover:text-white transition-colors mb-2 truncate">
+                        {product.name}
+                      </h4>
+                      <div className="flex items-center justify-center gap-2">
+                        <span className="font-maysha-body text-sm font-medium" style={{ color: 'var(--maysha-accent)' }}>
+                          ₹{product.price.toLocaleString()}
+                        </span>
+                        <span className="font-maysha-body text-[10px] text-white/25 line-through">
+                          ₹{product.originalPrice.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-center gap-1.5">
+                        <span className="w-1 h-1 rounded-full" style={{ background: 'var(--maysha-accent)', opacity: 0.5 }}></span>
+                        <span className="font-maysha-body text-[8px] uppercase tracking-[0.2em] text-white/30 font-medium">
+                          925 Sterling Silver
+                        </span>
+                        <span className="w-1 h-1 rounded-full" style={{ background: 'var(--maysha-accent)', opacity: 0.5 }}></span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      </div>
 
-      {/* ══════════ PART 4: BRAND CTA ══════════ */}
-      <div className="relative z-10 py-24 text-center px-4">
-        <div className="max-w-3xl mx-auto">
-          <div className="font-maysha-display text-3xl sm:text-4xl md:text-5xl text-white/90 mb-6 leading-tight">
-            Step into the World of
-            <span className="block mt-2 maysha-shimmer-text text-5xl sm:text-6xl md:text-7xl font-bold">Maysha</span>
+        {/* ══════════ PART 4: BRAND CTA ══════════ */}
+        <div className="relative z-10 py-24 text-center px-4">
+          <div className="max-w-3xl mx-auto">
+            <div className="font-maysha-display text-3xl sm:text-4xl md:text-5xl text-white/90 mb-6 leading-tight">
+              Step into the World of
+              <span className="block mt-2 maysha-shimmer-text text-5xl sm:text-6xl md:text-7xl font-bold">Maysha</span>
+            </div>
+            <p className="font-maysha-body text-sm text-white/40 mb-10 max-w-lg mx-auto font-light leading-relaxed">
+              Explore our complete collection of hallmarked 925 sterling silver jewellery.
+              From everyday elegance to bridal grandeur.
+            </p>
+            <button
+              onClick={() => {
+                setIsExpanded(true);
+                productsRef.current?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="group inline-flex items-center gap-4 px-10 py-5 rounded-full font-maysha-body text-[11px] uppercase tracking-[0.3em] font-semibold transition-all duration-500 maysha-gradient-border"
+              style={{
+                background: 'rgba(184,169,212,0.08)',
+                color: 'var(--maysha-accent)',
+                boxShadow: '0 0 40px rgba(184,169,212,0.08)'
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'linear-gradient(135deg, var(--maysha-accent), var(--maysha-rose))'; e.currentTarget.style.color = '#1A1520'; e.currentTarget.style.transform = 'translateY(-3px)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'rgba(184,169,212,0.08)'; e.currentTarget.style.color = 'var(--maysha-accent)'; e.currentTarget.style.transform = 'translateY(0)'; }}
+            >
+              Explore Full Collection <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform duration-300" />
+            </button>
           </div>
-          <p className="font-maysha-body text-sm text-white/40 mb-10 max-w-lg mx-auto font-light leading-relaxed">
-            Explore our complete collection of hallmarked 925 sterling silver jewellery.
-            From everyday elegance to bridal grandeur.
-          </p>
-          <button
-            onClick={() => onShopClick('Silver', 'Maysha 92.5 Premium Silver', undefined, undefined, undefined, undefined, true)}
-            className="group inline-flex items-center gap-4 px-10 py-5 rounded-full font-maysha-body text-[11px] uppercase tracking-[0.3em] font-semibold transition-all duration-500 maysha-gradient-border"
-            style={{
-              background: 'rgba(184,169,212,0.08)',
-              color: 'var(--maysha-accent)',
-              boxShadow: '0 0 40px rgba(184,169,212,0.08)'
-            }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'linear-gradient(135deg, var(--maysha-accent), var(--maysha-rose))'; e.currentTarget.style.color = '#1A1520'; e.currentTarget.style.transform = 'translateY(-3px)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(184,169,212,0.08)'; e.currentTarget.style.color = 'var(--maysha-accent)'; e.currentTarget.style.transform = 'translateY(0)'; }}
-          >
-            Explore Full Collection <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform duration-300" />
-          </button>
         </div>
 
         {/* Bottom brand mark */}
