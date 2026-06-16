@@ -344,7 +344,7 @@ export default function ShopPage({ onProductClick, onHomeClick, onMayshaClick, i
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        const response = await fetch('http://localhost:5000/api/products?limit=200');
+        const response = await fetch('/api/products?limit=500');
         const data = await response.json();
         if (response.ok && data.products && data.products.length > 0) {
           const mapped = data.products.map((p: any) => ({
@@ -352,9 +352,10 @@ export default function ShopPage({ onProductClick, onHomeClick, onMayshaClick, i
             id: p._id || p.id,
             image: p.images?.[0] || p.image || '/images/placeholder.jpg',
             rating: p.ratings?.average || 4.5,
-            reviews: p.ratings?.count || 0
+            reviews: p.ratings?.count || 0,
+            badge: p.subcategory === 'Maysha 92.5 Premium Silver' ? 'Mysha' : p.badge
           }));
-          setProducts(mapped.length > 0 ? mapped : allProducts);
+          setProducts(mapped.length > 0 ? [...mapped, ...allProducts.filter(ap => !mapped.find((m: any) => m.name === ap.name))] : allProducts);
         } else {
           setProducts(allProducts);
         }
@@ -465,7 +466,7 @@ export default function ShopPage({ onProductClick, onHomeClick, onMayshaClick, i
   }
 
   const isSilverCategory = activeFilters.category.includes('Silver');
-  const mayshaProducts = allProducts.filter(p => p.subcategory === 'Maysha 92.5 Premium Silver').slice(0, 5);
+  const mayshaProducts = products.filter(p => p.subcategory === 'Maysha 92.5 Premium Silver');
 
   return (
     <div className="min-h-screen bg-cream pt-32 pb-20 px-6 lg:px-8">

@@ -48,9 +48,11 @@ app.use('/api/bespoke', require('./routes/bespokeRoutes'));
 app.use('/api/reviews', require('./routes/reviewRoutes'));
 app.use('/api/coupon', require('./routes/couponRoutes'));
 app.use('/api/settings', require('./routes/settingRoutes'));
+app.use('/api/upload-image', require('./routes/uploadRoutes'));
 
 const path = require('path');
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
+app.use('/images', express.static(path.join(__dirname, '..', 'app', 'public', 'images')));
 
 const { getNewArrivals } = require('./controllers/productController');
 app.get('/api/new-arrivals', getNewArrivals);

@@ -78,9 +78,16 @@ const getProductById = async (req, res) => {
 // @access  Admin
 const createProduct = async (req, res) => {
     try {
-        const product = new Product(req.body);
-        const createdProduct = await product.save();
-        res.status(201).json(createdProduct);
+        const productData = { ...req.body };
+    // If image URLs are provided in the request body, use them directly
+    if (req.body.images && Array.isArray(req.body.images)) {
+        productData.images = req.body.images;
+    } else if (req.body.image) {
+        productData.images = [req.body.image];
+    }
+    const product = new Product(productData);
+    const createdProduct = await product.save();
+    res.status(201).json(createdProduct);
     } catch (error) {
         res.status(400).json({ message: error.message });
     }
@@ -91,7 +98,14 @@ const createProduct = async (req, res) => {
 // @access  Admin
 const updateProduct = async (req, res) => {
     try {
-        const product = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+        const updateData = { ...req.body };
+    // If image URLs are provided in the request body, use them directly
+    if (req.body.images && Array.isArray(req.body.images)) {
+        updateData.images = req.body.images;
+    } else if (req.body.image) {
+        updateData.images = [req.body.image];
+    }
+    const product = await Product.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
         if (!product) {
             return res.status(404).json({ message: 'Product not found' });
         }

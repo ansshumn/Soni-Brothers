@@ -5,7 +5,7 @@ const productSchema = new mongoose.Schema({
     description: { type: String, required: true },
     category: {
         type: String,
-        enum: ['Gold', 'Silver', '1Gram', 'GemStone', 'Gifting', 'Wedding'],
+        enum: ['Gold', 'Silver', '1Gram', 'GemStone', 'Gifting', 'Wedding', 'ForHer', 'ForHim', 'Dailywear'],
         required: true
     },
     subcategory: {

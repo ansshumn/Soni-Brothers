@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface MayshaSilverSectionProps {
   onProductClick: (product: any) => void;
-  onShopClick: (category?: string, subcategory?: string) => void;
+  onShopClick: (category?: string, subcategory?: string, priceRange?: [number, number], gender?: string, search?: string, newArrivals?: boolean, forceShop?: boolean) => void;
 }
 
 export default function MayshaSilverSection({ onProductClick, onShopClick }: MayshaSilverSectionProps) {
@@ -21,13 +21,49 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
   const { addToCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
 
-  const mayshaProducts = [
+  const defaultMayshaProducts = [
     { id: 'mys1', name: 'Lunar Cascade Necklace', price: 35000, originalPrice: 42000, image: '/images/silver_necklace_1.jpg', category: 'Silver', subcategory: 'Maysha 92.5 Premium Silver', tag: 'BESTSELLER' },
     { id: 'mys2', name: 'Celestial Drop Earrings', price: 18000, originalPrice: 22000, image: '/images/silver_earing_1.jpg', category: 'Silver', subcategory: 'Maysha 92.5 Premium Silver', tag: 'NEW' },
     { id: 'mys3', name: 'Heritage Sovereign Kada', price: 28000, originalPrice: 34000, image: '/images/silver_bangle_1.jpg', category: 'Silver', subcategory: 'Maysha 92.5 Premium Silver', tag: 'EXCLUSIVE' },
     { id: 'mys4', name: 'Moonlit Signet Ring', price: 12000, originalPrice: 15000, image: '/images/silver_ring_1.jpg', category: 'Silver', subcategory: 'Maysha 92.5 Premium Silver', tag: 'TRENDING' },
     { id: 'mys5', name: 'Rhapsody Bridal Anklet', price: 42000, originalPrice: 50000, image: '/images/silver_anklet_1.jpg', category: 'Silver', subcategory: 'Maysha 92.5 Premium Silver', tag: 'BRIDAL' },
   ];
+
+  const [mayshaProducts, setMayshaProducts] = useState<any[]>(defaultMayshaProducts);
+
+  useEffect(() => {
+    const fetchMayshaProducts = async () => {
+      try {
+        const response = await fetch('/api/products?limit=500');
+        const data = await response.json();
+        if (response.ok && data.products && data.products.length > 0) {
+          const dbMaysha = data.products
+            .filter((p: any) => p.subcategory === 'Maysha 92.5 Premium Silver')
+            .map((p: any) => ({
+              ...p,
+              id: p._id || p.id,
+              name: p.name,
+              price: p.price,
+              originalPrice: p.discountPrice || Math.round(p.price * 1.25),
+              image: p.images?.[0] || p.image || '/images/placeholder.jpg',
+              category: p.category,
+              subcategory: p.subcategory,
+              tag: p.tags?.[0]?.toUpperCase() || 'NEW'
+            }));
+          
+          if (dbMaysha.length > 0) {
+            const merged = [...dbMaysha, ...defaultMayshaProducts.filter(dp => !dbMaysha.find((mp: any) => mp.name.trim().toLowerCase() === dp.name.trim().toLowerCase()))];
+            setMayshaProducts(merged);
+          } else {
+            setMayshaProducts(defaultMayshaProducts);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load Maysha products from DB:', err);
+      }
+    };
+    fetchMayshaProducts();
+  }, []);
 
   const brandPillars = [
     { icon: <ShieldCheck className="w-5 h-5" />, title: '925 Hallmarked', desc: 'BIS certified purity' },
@@ -102,6 +138,8 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
   }, []);
 
   const discount = (original: number, current: number) => Math.round(((original - current) / original) * 100);
+
+  const currentProduct = mayshaProducts[activeProduct] || mayshaProducts[0] || defaultMayshaProducts[0];
 
   return (
     <section
@@ -210,7 +248,7 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
               </p>
 
               <button
-                onClick={() => onShopClick('Silver', 'Maysha 92.5 Premium Silver')}
+                onClick={() => onShopClick('Silver', 'Maysha 92.5 Premium Silver', undefined, undefined, undefined, undefined, true)}
                 className="mt-10 group flex items-center gap-3 font-maysha-body text-[11px] uppercase tracking-[0.3em] font-medium transition-all duration-500"
                 style={{ color: 'var(--maysha-accent)' }}
               >
@@ -280,14 +318,14 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
           <div className="mb-12">
             <div
               className="maysha-product group relative rounded-3xl overflow-hidden cursor-pointer maysha-card-glass"
-              onClick={() => onProductClick(mayshaProducts[activeProduct])}
+              onClick={() => onProductClick(currentProduct)}
             >
               <div className="grid md:grid-cols-2 gap-0">
                 {/* Image side */}
                 <div className="relative aspect-square md:aspect-auto overflow-hidden">
                   <img
-                    src={mayshaProducts[activeProduct].image}
-                    alt={mayshaProducts[activeProduct].name}
+                    src={currentProduct.image}
+                    alt={currentProduct.name}
                     className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
                     onError={(e) => { e.currentTarget.src = '/images/placeholder.jpg' }}
                   />
@@ -296,24 +334,23 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
                   {/* Tag badge */}
                   <div className="absolute top-6 left-6 px-4 py-1.5 rounded-full text-[9px] font-maysha-body uppercase tracking-[0.25em] font-bold backdrop-blur-md"
                     style={{ background: 'linear-gradient(135deg, rgba(184,169,212,0.3), rgba(212,169,184,0.2))', color: 'var(--maysha-platinum)', border: '1px solid rgba(184,169,212,0.2)' }}>
-                    {mayshaProducts[activeProduct].tag}
+                    {currentProduct.tag}
                   </div>
 
                   {/* Wishlist */}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      const p = mayshaProducts[activeProduct];
-                      isInWishlist(p.id) ? removeFromWishlist(p.id) : addToWishlist(p);
+                      isInWishlist(currentProduct.id) ? removeFromWishlist(currentProduct.id) : addToWishlist(currentProduct);
                     }}
                     className="absolute top-6 right-6 w-11 h-11 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300"
                     style={{
                       background: 'rgba(255,255,255,0.08)',
                       border: '1px solid rgba(255,255,255,0.1)',
-                      color: isInWishlist(mayshaProducts[activeProduct].id) ? 'var(--maysha-rose)' : 'white'
+                      color: isInWishlist(currentProduct.id) ? 'var(--maysha-rose)' : 'white'
                     }}
                   >
-                    <Heart className="w-5 h-5" fill={isInWishlist(mayshaProducts[activeProduct].id) ? 'currentColor' : 'none'} />
+                    <Heart className="w-5 h-5" fill={isInWishlist(currentProduct.id) ? 'currentColor' : 'none'} />
                   </button>
                 </div>
 
@@ -323,18 +360,18 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
                     Featured Piece
                   </div>
                   <h4 className="font-maysha-display text-3xl sm:text-4xl text-white/95 mb-4 leading-tight">
-                    {mayshaProducts[activeProduct].name}
+                    {currentProduct.name}
                   </h4>
                   <div className="flex items-baseline gap-3 mb-6">
                     <span className="font-maysha-display text-3xl font-semibold" style={{ color: 'var(--maysha-accent)' }}>
-                      ₹{mayshaProducts[activeProduct].price.toLocaleString()}
+                      ₹{currentProduct.price.toLocaleString()}
                     </span>
                     <span className="font-maysha-body text-sm text-white/30 line-through">
-                      ₹{mayshaProducts[activeProduct].originalPrice.toLocaleString()}
+                      ₹{currentProduct.originalPrice.toLocaleString()}
                     </span>
                     <span className="font-maysha-body text-[10px] uppercase tracking-widest font-bold px-2.5 py-1 rounded-full"
                       style={{ background: 'rgba(184,169,212,0.12)', color: 'var(--maysha-accent)' }}>
-                      {discount(mayshaProducts[activeProduct].originalPrice, mayshaProducts[activeProduct].price)}% off
+                      {discount(currentProduct.originalPrice, currentProduct.price)}% off
                     </span>
                   </div>
 
@@ -345,7 +382,7 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
 
                   <div className="flex gap-3">
                     <button
-                      onClick={(e) => { e.stopPropagation(); addToCart(mayshaProducts[activeProduct]); }}
+                      onClick={(e) => { e.stopPropagation(); addToCart(currentProduct); }}
                       className="flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl font-maysha-body text-[11px] uppercase tracking-[0.2em] font-semibold transition-all duration-500"
                       style={{
                         background: 'linear-gradient(135deg, var(--maysha-accent), var(--maysha-rose))',
@@ -378,14 +415,54 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
             </div>
           </div>
 
-          {/* ── Grid of remaining products ── */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {/* ── Horizontal Scroll Slider + Show All Toggle ── */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => {
+                  const el = document.getElementById('maysha-slider');
+                  if (el) el.scrollBy({ left: -320, behavior: 'smooth' });
+                }}
+                className="w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110"
+                style={{ background: 'rgba(184,169,212,0.12)', border: '1px solid rgba(184,169,212,0.15)', color: 'var(--maysha-accent)' }}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button
+                onClick={() => {
+                  const el = document.getElementById('maysha-slider');
+                  if (el) el.scrollBy({ left: 320, behavior: 'smooth' });
+                }}
+                className="w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110"
+                style={{ background: 'rgba(184,169,212,0.12)', border: '1px solid rgba(184,169,212,0.15)', color: 'var(--maysha-accent)' }}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <button
+              onClick={() => onShopClick('Silver', 'Maysha 92.5 Premium Silver', undefined, undefined, undefined, undefined, true)}
+              className="group flex items-center gap-2 px-6 py-2.5 rounded-full font-maysha-body text-[10px] uppercase tracking-[0.25em] font-semibold transition-all duration-500"
+              style={{ background: 'rgba(184,169,212,0.1)', border: '1px solid rgba(184,169,212,0.2)', color: 'var(--maysha-accent)' }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'linear-gradient(135deg, var(--maysha-accent), var(--maysha-rose))'; e.currentTarget.style.color = '#1A1520'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'rgba(184,169,212,0.1)'; e.currentTarget.style.color = 'var(--maysha-accent)'; }}
+            >
+              Show All <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
+
+          {/* Horizontal slider */}
+          <div
+            id="maysha-slider"
+            className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
             {mayshaProducts.filter((_, i) => i !== activeProduct).map((product) => {
               const inWishlist = isInWishlist(product.id);
               return (
                 <div
                   key={product.id}
-                  className="maysha-product group cursor-pointer maysha-card-glass rounded-2xl overflow-hidden"
+                  className="maysha-product group cursor-pointer maysha-card-glass rounded-2xl overflow-hidden flex-shrink-0 snap-start"
+                  style={{ width: '280px' }}
                   onClick={() => onProductClick(product)}
                 >
                   <div className="relative aspect-[3/4] overflow-hidden">
@@ -473,7 +550,7 @@ export default function MayshaSilverSection({ onProductClick, onShopClick }: May
             From everyday elegance to bridal grandeur.
           </p>
           <button
-            onClick={() => onShopClick('Silver', 'Maysha 92.5 Premium Silver')}
+            onClick={() => onShopClick('Silver', 'Maysha 92.5 Premium Silver', undefined, undefined, undefined, undefined, true)}
             className="group inline-flex items-center gap-4 px-10 py-5 rounded-full font-maysha-body text-[11px] uppercase tracking-[0.3em] font-semibold transition-all duration-500 maysha-gradient-border"
             style={{
               background: 'rgba(184,169,212,0.08)',

@@ -29,39 +29,28 @@ export default function Products({ filterGender, filterCategory }: { filterGende
 
     });
 
-    const resizeImage = (base64Str: string, maxWidth = 800): Promise<string> => {
-        return new Promise((resolve) => {
-            const img = new Image();
-            img.src = base64Str;
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                let width = img.width;
-                let height = img.height;
 
-                if (width > maxWidth) {
-                    height = Math.round((height * maxWidth) / width);
-                    width = maxWidth;
-                }
-
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx?.drawImage(img, 0, 0, width, height);
-                resolve(canvas.toDataURL('image/jpeg', 0.8));
-            };
-            img.onerror = () => resolve(base64Str);
-        });
-    };
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = async () => {
-                const resized = await resizeImage(reader.result as string);
-                setFormData({ ...formData, image: resized });
-            };
-            reader.readAsDataURL(file);
+        if (!file) return;
+        const form = new FormData();
+        form.append('image', file);
+        try {
+            const res = await fetch(`/api/upload-image`, {
+                method: 'POST',
+                body: form,
+            });
+            const data = await res.json();
+            if (res.ok && data.imageUrl) {
+                setFormData({ ...formData, image: data.imageUrl });
+            } else {
+                console.error('Upload response error:', data);
+                alert('Image upload failed: ' + (data.message || 'Unknown error'));
+            }
+        } catch (err) {
+            console.error('Upload network error:', err);
+            alert('Error uploading image. Make sure the server is running.');
         }
     };
 
@@ -69,8 +58,8 @@ export default function Products({ filterGender, filterCategory }: { filterGende
         setLoading(true);
         try {
             const url = term 
-                ? `http://localhost:5000/api/products?search=${term}&limit=50`
-                : `http://localhost:5000/api/products?limit=300`;
+                ? `/api/products?search=${term}&limit=50`
+                : `/api/products?limit=300`;
             const res = await fetch(url);
             const data = await res.json();
             if (res.ok) {
@@ -157,7 +146,7 @@ export default function Products({ filterGender, filterCategory }: { filterGende
         if (!confirm('Are you sure you want to delete this product?')) return;
         try {
             const token = localStorage.getItem('soni_token');
-            const res = await fetch(`http://localhost:5000/api/products/${id}`, {
+            const res = await fetch(`/api/products/${id}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -192,8 +181,8 @@ export default function Products({ filterGender, filterCategory }: { filterGende
             };
 
             const url = editingProduct 
-                ? `http://localhost:5000/api/products/${editingProduct._id}`
-                : `http://localhost:5000/api/products`;
+                ? `/api/products/${editingProduct._id}`
+                : `/api/products`;
             
             const method = editingProduct ? 'PUT' : 'POST';
 
@@ -443,8 +432,8 @@ export default function Products({ filterGender, filterCategory }: { filterGende
                                         />
                                         <div className="mt-4">
                                             <label className="block text-sm text-charcoal mb-1">Or Image URL</label>
-                                            <input type="url" value={formData.image.startsWith('data:') ? '' : formData.image} onChange={e => setFormData({ ...formData, image: e.target.value })} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-gold" placeholder="https://..." />
-                                            <p className="text-xs text-warm-gray mt-2">File upload will give you a local preview. You can also paste a URL above.</p>
+                                            <input type="text" value={formData.image} onChange={e => setFormData({ ...formData, image: e.target.value })} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-gold" placeholder="/images/... or https://..." />
+                                            <p className="text-xs text-warm-gray mt-2">Upload an image above or paste a URL here.</p>
                                         </div>
                                     </div>
 

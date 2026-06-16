@@ -77,8 +77,8 @@ function AppContent() {
     setCurrentPage('product');
   };
 
-  const handleShopClick = (category?: string, subcategory?: string, priceRange?: [number, number], gender?: string, search?: string, newArrivals?: boolean) => {
-    if (category === 'Silver' && subcategory === 'Maysha 92.5 Premium Silver') {
+  const handleShopClick = (category?: string, subcategory?: string, priceRange?: [number, number], gender?: string, search?: string, newArrivals?: boolean, forceShop?: boolean) => {
+    if (category === 'Silver' && subcategory === 'Maysha 92.5 Premium Silver' && !forceShop) {
       window.scrollTo(0, 0);
       setCurrentPage('maysha');
       return;
