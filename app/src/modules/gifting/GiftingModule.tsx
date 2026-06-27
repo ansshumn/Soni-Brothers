@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Sparkles, Gift, Search, X } from 'lucide-react';
-import { giftingProducts } from './data/products';
 import GiftingGrid from './components/GiftingGrid';
+// Fetch products from API based on filters
 
 interface GiftingModuleProps {
     onShopClick?: () => void;
@@ -16,6 +16,46 @@ export default function GiftingModule({ onShopClick, onInquiryClick }: GiftingMo
     const [isLoading, setIsLoading] = useState(false);
     const [showResults, setShowResults] = useState(false);
 
+    const [customImages, setCustomImages] = useState({
+        her: '/images/gifting_her.png',
+        him: '/images/gifting_him.png',
+        kids: '/images/gifting_kids.png',
+        birthday: 'https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=600&q=80',
+        anniversary: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=600&q=80',
+        wedding: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&q=80',
+        festival: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&q=80'
+    });
+
+    useEffect(() => {
+        const fetchImages = async () => {
+            try {
+                const [herRes, himRes, kidsRes, birthdayRes, anniversaryRes, weddingRes, festivalRes] = await Promise.all([
+                    fetch('http://localhost:5000/api/settings/giftingImageHer'),
+                    fetch('http://localhost:5000/api/settings/giftingImageHim'),
+                    fetch('http://localhost:5000/api/settings/giftingImageKids'),
+                    fetch('http://localhost:5000/api/settings/giftingImageBirthday'),
+                    fetch('http://localhost:5000/api/settings/giftingImageAnniversary'),
+                    fetch('http://localhost:5000/api/settings/giftingImageWedding'),
+                    fetch('http://localhost:5000/api/settings/giftingImageFestival')
+                ]);
+                
+                let newImages = { ...customImages };
+                if (herRes.ok) { const d = await herRes.json(); if (d.value) newImages.her = `http://localhost:5000${d.value}`; }
+                if (himRes.ok) { const d = await himRes.json(); if (d.value) newImages.him = `http://localhost:5000${d.value}`; }
+                if (kidsRes.ok) { const d = await kidsRes.json(); if (d.value) newImages.kids = `http://localhost:5000${d.value}`; }
+                if (birthdayRes.ok) { const d = await birthdayRes.json(); if (d.value) newImages.birthday = `http://localhost:5000${d.value}`; }
+                if (anniversaryRes.ok) { const d = await anniversaryRes.json(); if (d.value) newImages.anniversary = `http://localhost:5000${d.value}`; }
+                if (weddingRes.ok) { const d = await weddingRes.json(); if (d.value) newImages.wedding = `http://localhost:5000${d.value}`; }
+                if (festivalRes.ok) { const d = await festivalRes.json(); if (d.value) newImages.festival = `http://localhost:5000${d.value}`; }
+                
+                setCustomImages(newImages);
+            } catch (err) {
+                console.error('Failed to fetch custom gifting images:', err);
+            }
+        };
+        fetchImages();
+    }, []);
+
     // Navigation and Filtering Logic
     useEffect(() => {
         if (activeCategory || activePrice || activeOccasion || searchQuery) {
@@ -26,20 +66,39 @@ export default function GiftingModule({ onShopClick, onInquiryClick }: GiftingMo
         return () => clearTimeout(timer);
     }, [activeCategory, activePrice, activeOccasion, searchQuery]);
 
-    const filteredProducts = useMemo(() => {
-        return giftingProducts.filter(p => {
-            const matchCategory = !activeCategory || p.category === activeCategory;
-            const matchOccasion = !activeOccasion || p.occasion === activeOccasion;
-            const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const [apiProducts, setApiProducts] = useState([]);
 
-            let matchPrice = true;
-            if (activePrice === 'under1000') matchPrice = p.price < 1000;
-            else if (activePrice === '1000-5000') matchPrice = p.price >= 1000 && p.price <= 5000;
-            else if (activePrice === '5000+') matchPrice = p.price > 5000;
+// Fetch products whenever filters or search change
+useEffect(() => {
+    const fetchProducts = async () => {
+        try {
+            const params = new URLSearchParams();
+            if (activeCategory) params.append('giftFor', activeCategory);
+            if (activeOccasion) params.append('occasion', activeOccasion);
+            if (searchQuery) params.append('search', searchQuery);
+            // Price filter mapping to min/max
+            if (activePrice === 'under1000') {
+                params.append('priceMax', '1000');
+            } else if (activePrice === '1000-5000') {
+                params.append('priceMin', '1000');
+                params.append('priceMax', '5000');
+            } else if (activePrice === '5000+') {
+                params.append('priceMin', '5000');
+            }
+            const res = await fetch(`http://localhost:5000/api/products?${params.toString()}`);
+            const data = await res.json();
+            setApiProducts(data.products || []);
+        } catch (err) {
+            console.error('Failed to fetch gifting products', err);
+            setApiProducts([]);
+        }
+    };
+    fetchProducts();
+}, [activeCategory, activePrice, activeOccasion, searchQuery]);
 
-            return matchCategory && matchOccasion && matchPrice && matchSearch;
-        });
-    }, [activeCategory, activePrice, activeOccasion, searchQuery]);
+const filteredProducts = useMemo(() => {
+    return apiProducts;
+}, [apiProducts]);
 
     const resetFilters = () => {
         setActiveCategory(null);
@@ -139,45 +198,74 @@ export default function GiftingModule({ onShopClick, onInquiryClick }: GiftingMo
 
                     <main className="flex-1">
                         {!showResults ? (
-                            /* HERO VIEW (First Image) */
-                            <div className="flex flex-col xl:flex-row gap-12 animate-in fade-in zoom-in duration-700">
-                                {/* Category Circles */}
-                                <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-8">
-                                    {[
-                                        { id: 'her', label: 'Her', image: '/images/gifting_her.png' },
-                                        { id: 'him', label: 'Him', image: '/images/gifting_him.png' },
-                                        { id: 'kids', label: 'Kids', image: '/images/gifting_kids.png' }
-                                    ].map(cat => (
-                                        <button
-                                            key={cat.id}
-                                            onClick={() => { setActiveCategory(cat.id as any); setShowResults(true); }}
-                                            className="group flex flex-col items-center gap-6"
-                                        >
-                                            <div className="aspect-square w-full rounded-3xl overflow-hidden shadow-2xl border-4 border-white group-hover:border-gold/30 transition-all duration-500">
-                                                <img src={cat.image} alt={cat.label} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                            <div className="space-y-16 animate-in fade-in zoom-in duration-700">
+                                {/* Top Row: Categories & Special Gifts Card */}
+                                <div className="flex flex-col xl:flex-row gap-12">
+                                    {/* Category Circles */}
+                                    <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-8">
+                                        {[
+                                            { id: 'her', label: 'Her', image: customImages.her },
+                                            { id: 'him', label: 'Him', image: customImages.him },
+                                            { id: 'kids', label: 'Kids', image: customImages.kids }
+                                        ].map(cat => (
+                                            <button
+                                                key={cat.id}
+                                                onClick={() => { setActiveCategory(cat.id as any); setShowResults(true); }}
+                                                className="group flex flex-col items-center gap-6"
+                                            >
+                                                <div className="aspect-square w-full rounded-3xl overflow-hidden shadow-2xl border-4 border-white group-hover:border-gold/30 transition-all duration-500">
+                                                    <img src={cat.image} alt={cat.label} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                                                </div>
+                                                <span className="font-serif text-3xl text-charcoal group-hover:text-gold transition-colors">{cat.label}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {/* Special Gifts Card */}
+                                    <div className="w-full xl:w-[380px] flex-shrink-0">
+                                        <div className="bg-ivory/40 rounded-[2.5rem] p-10 border border-gold/5 shadow-2xl flex flex-col items-center text-center space-y-8 h-full justify-center">
+                                            <div className="w-20 h-20 rounded-full bg-white shadow-xl flex items-center justify-center text-gold">
+                                                <Sparkles className="w-10 h-10" />
                                             </div>
-                                            <span className="font-serif text-3xl text-charcoal group-hover:text-gold transition-colors">{cat.label}</span>
-                                        </button>
-                                    ))}
+                                            <div className="space-y-4">
+                                                <h4 className="font-serif text-4xl text-gold">Special Gifts</h4>
+                                                <p className="text-warm-gray text-lg italic">"Discover the perfect piece for your loved ones."</p>
+                                            </div>
+                                            <div className="w-24 h-[1px] bg-gold/20" />
+                                            <button 
+                                                onClick={() => setShowResults(true)}
+                                                className="w-full py-5 border border-charcoal/20 rounded-full font-bold tracking-[0.2em] text-[10px] hover:bg-gold hover:text-white hover:border-gold transition-all"
+                                            >
+                                                VIEW COLLECTION
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                {/* Special Gifts Card */}
-                                <div className="w-full xl:w-[380px] flex-shrink-0">
-                                    <div className="bg-ivory/40 rounded-[2.5rem] p-10 border border-gold/5 shadow-2xl flex flex-col items-center text-center space-y-8 sticky top-32">
-                                        <div className="w-20 h-20 rounded-full bg-white shadow-xl flex items-center justify-center text-gold">
-                                            <Sparkles className="w-10 h-10" />
-                                        </div>
-                                        <div className="space-y-4">
-                                            <h4 className="font-serif text-4xl text-gold">Special Gifts</h4>
-                                            <p className="text-warm-gray text-lg italic">"Discover the perfect piece for your loved ones."</p>
-                                        </div>
-                                        <div className="w-24 h-[1px] bg-gold/20" />
-                                        <button 
-                                            onClick={() => setShowResults(true)}
-                                            className="w-full py-5 border border-charcoal/20 rounded-full font-bold tracking-[0.2em] text-[10px] hover:bg-gold hover:text-white hover:border-gold transition-all"
-                                        >
-                                            VIEW COLLECTION
-                                        </button>
+                                {/* Bottom Row: Occasions Grid */}
+                                <div className="space-y-8 pt-8 border-t border-gold/5">
+                                    <div className="text-center">
+                                        <h3 className="font-serif text-3xl text-charcoal">Shop by Occasion</h3>
+                                        <p className="text-warm-gray text-sm italic mt-1">Fine jewellery curated for life's golden moments</p>
+                                    </div>
+                                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+                                        {[
+                                            { id: 'birthday', label: 'Birthday', image: customImages.birthday },
+                                            { id: 'anniversary', label: 'Anniversary', image: customImages.anniversary },
+                                            { id: 'wedding', label: 'Wedding', image: customImages.wedding },
+                                            { id: 'festival', label: 'Festival', image: customImages.festival }
+                                        ].map(occ => (
+                                            <button
+                                                key={occ.id}
+                                                onClick={() => { setActiveOccasion(occ.id); setShowResults(true); }}
+                                                className="group flex flex-col items-center gap-4"
+                                            >
+                                                <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-lg border-2 border-white group-hover:border-gold/30 transition-all duration-500">
+                                                    <img src={occ.image} alt={occ.label} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                                                </div>
+                                                <span className="font-serif text-xl text-charcoal group-hover:text-gold transition-colors">{occ.label}</span>
+                                            </button>
+                                        ))}
                                     </div>
                                 </div>
                             </div>

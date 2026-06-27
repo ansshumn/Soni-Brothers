@@ -5,13 +5,15 @@ const Product = require('../models/Product');
 // @access  Public
 const getProducts = async (req, res) => {
     try {
-        const { category, subcategory, metal, priceMin, priceMax, search, spotlight, featured, sort, page = 1, limit = 12 } = req.query;
+        const { category, subcategory, metal, priceMin, priceMax, search, spotlight, featured, sort, page = 1, limit = 12, giftFor, occasion } = req.query;
 
         const query = {};
 
         if (category) query.category = category;
         if (subcategory) query.subcategory = subcategory;
         if (metal) query.metal = metal;
+        if (giftFor) query.giftFor = giftFor;
+        if (occasion) query.occasion = occasion;
         if (spotlight === 'true') query.isSpotlight = true;
         if (featured === 'true') query.isFeatured = true;
         if (priceMin || priceMax) {

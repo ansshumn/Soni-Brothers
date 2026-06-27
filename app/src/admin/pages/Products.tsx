@@ -26,7 +26,8 @@ export default function Products({ filterGender, filterCategory }: { filterGende
         tags: '',
         image: '',
         isNewArrival: false,
-
+        giftFor: '',
+        occasion: '',
     });
 
 
@@ -116,7 +117,8 @@ export default function Products({ filterGender, filterCategory }: { filterGende
             tags: '',
             image: '',
             isNewArrival: false,
-
+            giftFor: '',
+            occasion: '',
         });
         setIsAddModalOpen(true);
     };
@@ -137,7 +139,8 @@ export default function Products({ filterGender, filterCategory }: { filterGende
             tags: product.tags?.join(', ') || '',
             image: product.images?.[0] || product.image || '',
             isNewArrival: product.isNewArrival || false,
-
+            giftFor: product.giftFor || '',
+            occasion: product.occasion?.join(', ') || '',
         });
         setIsAddModalOpen(true);
     };
@@ -177,7 +180,8 @@ export default function Products({ filterGender, filterCategory }: { filterGende
                 tags: formData.tags.split(',').map(t => t.trim()).filter(t => t),
                 images: formData.image ? [formData.image] : [],
                 isNewArrival: formData.isNewArrival,
-
+                giftFor: formData.giftFor || undefined,
+                occasion: formData.occasion.split(',').map(o => o.trim()).filter(o => o),
             };
 
             const url = editingProduct 
@@ -361,6 +365,23 @@ export default function Products({ filterGender, filterCategory }: { filterGende
                                                     <input type="text" required value={formData.subcategory} onChange={e => setFormData({ ...formData, subcategory: e.target.value })} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-gold" placeholder="e.g. Necklaces" />
                                                 </div>
                                             </div>
+                                            {formData.category === 'Gifting' && (
+                                                <div className="grid grid-cols-2 gap-4 p-4 bg-gold/5 rounded-lg border border-gold/10 animate-in fade-in duration-300">
+                                                    <div>
+                                                        <label className="block text-sm text-charcoal mb-1 font-bold">Gifting Recipient *</label>
+                                                        <select value={formData.giftFor} onChange={e => setFormData({ ...formData, giftFor: e.target.value })} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-gold bg-white">
+                                                            <option value="">-- Select Recipient --</option>
+                                                            <option value="Her">Her</option>
+                                                            <option value="Him">Him</option>
+                                                            <option value="Kids">Kids</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm text-charcoal mb-1 font-bold">Occasion (e.g., Birthday, Wedding) *</label>
+                                                        <input type="text" value={formData.occasion} onChange={e => setFormData({ ...formData, occasion: e.target.value })} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-gold" placeholder="e.g. Birthday, Anniversary" />
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
 

@@ -2,6 +2,20 @@ const Order = require('../models/Order');
 const GiftCard = require('../models/GiftCard');
 const { sendShippingUpdate } = require('../utils/sendEmail');
 
+// Utility to add business days (skip weekends)
+function addBusinessDays(startDate, days) {
+    const result = new Date(startDate);
+    let added = 0;
+    while (added < days) {
+        result.setDate(result.getDate() + 1);
+        const day = result.getDay(); // 0 = Sun, 6 = Sat
+        if (day !== 0 && day !== 6) {
+            added++;
+        }
+    }
+    return result;
+}
+
 // @desc    Get all orders (Admin)
 // @route   GET /api/orders
 // @access  Admin
@@ -81,6 +95,8 @@ const createOrder = async (req, res) => {
             giftCardUsed: verifiedGiftCard ? verifiedGiftCard.code : null,
             discountAmount: discountAmount,
             shippingAddress: shippingAddress,
+            // Estimate delivery in 6 business days
+            deliveryDate: addBusinessDays(new Date(), 6),
             status: 'pending',
             paymentStatus: 'unpaid'
         });
@@ -138,7 +154,9 @@ const trackOrder = async (req, res) => {
             'delivered': { status: 'Delivered', updates: [{ date: new Date(), status: 'Delivered' }] }
         };
 
-        const trackingData = statusMap[order.status] || { status: order.status, updates: [] };
+        // Add estimated delivery date to response
+        const estimatedDelivery = order.deliveryDate ? new Date(order.deliveryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+        const trackingData = { ...statusMap[order.status] || { status: order.status, updates: [] }, estimatedDelivery };
         res.json(trackingData);
     } catch (error) {
         res.status(500).json({ message: error.message });

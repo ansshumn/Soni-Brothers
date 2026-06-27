@@ -1,0 +1,44 @@
+Total products in DB: 174
+
+Distinct categories: ["1Gram","GemStone","Gifting","Gold","Silver","Wedding"]
+
+Distinct subcategories: ["Anklets","Antique Finish Jhumkas","Articles","Bangles","Birthstone Rings","Bracelets","Bridal Jewelry Sets","CZ Diamond Finish","Chains","Coral (Moonga)","Corporate Gifting","Daily Wear Bangles","Earrings","Emerald (Panna)","Gemstone Necklaces","Heavy Bridal Chokers","Her","Him","Kadas","Kids","Long Haram Necklaces","Mangalsutras","Matt Finish Sets","Maysha 92.5 Premium ","Maysha 92.5 Premium Silver","Necklaces","NosePins","Pearl (Moti)","Pendants","Rings","Ruby (Manik)","Sapphire (Neelam)","Temple Design Sets"]
+
+Counts by Category/Subcategory:
+- Category: "1Gram", Subcategory: "Antique Finish Jhumkas" => Count: 5
+- Category: "1Gram", Subcategory: "CZ Diamond Finish" => Count: 5
+- Category: "1Gram", Subcategory: "Daily Wear Bangles" => Count: 5
+- Category: "1Gram", Subcategory: "Heavy Bridal Chokers" => Count: 5
+- Category: "1Gram", Subcategory: "Long Haram Necklaces" => Count: 5
+- Category: "1Gram", Subcategory: "Matt Finish Sets" => Count: 5
+- Category: "1Gram", Subcategory: "Temple Design Sets" => Count: 5
+- Category: "GemStone", Subcategory: "Birthstone Rings" => Count: 5
+- Category: "GemStone", Subcategory: "Coral (Moonga)" => Count: 5
+- Category: "GemStone", Subcategory: "Emerald (Panna)" => Count: 5
+- Category: "GemStone", Subcategory: "Gemstone Necklaces" => Count: 5
+- Category: "GemStone", Subcategory: "Pearl (Moti)" => Count: 5
+- Category: "GemStone", Subcategory: "Ruby (Manik)" => Count: 5
+- Category: "GemStone", Subcategory: "Sapphire (Neelam)" => Count: 5
+- Category: "Gifting", Subcategory: "Corporate Gifting" => Count: 5
+- Category: "Gifting", Subcategory: "Her" => Count: 5
+- Category: "Gifting", Subcategory: "Him" => Count: 5
+- Category: "Gifting", Subcategory: "Kids" => Count: 5
+- Category: "Gold", Subcategory: "Bangles" => Count: 5
+- Category: "Gold", Subcategory: "Bracelets" => Count: 5
+- Category: "Gold", Subcategory: "Chains" => Count: 5
+- Category: "Gold", Subcategory: "Earrings" => Count: 5
+- Category: "Gold", Subcategory: "Kadas" => Count: 5
+- Category: "Gold", Subcategory: "Mangalsutras" => Count: 5
+- Category: "Gold", Subcategory: "Necklaces" => Count: 5
+- Category: "Gold", Subcategory: "NosePins" => Count: 5
+- Category: "Gold", Subcategory: "Pendants" => Count: 5
+- Category: "Gold", Subcategory: "Rings" => Count: 5
+- Category: "Silver", Subcategory: "Anklets" => Count: 5
+- Category: "Silver", Subcategory: "Articles" => Count: 5
+- Category: "Silver", Subcategory: "Bangles" => Count: 5
+- Category: "Silver", Subcategory: "Earrings" => Count: 5
+- Category: "Silver", Subcategory: "Maysha 92.5 Premium " => Count: 1
+- Category: "Silver", Subcategory: "Maysha 92.5 Premium Silver" => Count: 2
+- Category: "Silver", Subcategory: "Necklaces" => Count: 5
+- Category: "Silver", Subcategory: "Rings" => Count: 5
+- Category: "Wedding", Subcategory: "Bridal Jewelry Sets" => Count: 1

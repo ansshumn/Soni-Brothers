@@ -32,7 +32,7 @@ import AdminLayout from './admin/AdminLayout';
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'corporate' | 'customization' | 'gifting' | 'account' | 'maysha' | 'craftsmanship'>('home');
-  const [accountTab, setAccountTab] = useState<'profile' | 'orders' | 'addresses' | 'track' | 'goldcoins'>('profile');
+  const [accountTab, setAccountTab] = useState<'profile' | 'orders' | 'addresses' | 'track'>('profile');
 
   const [previousPage, setPreviousPage] = useState<'home' | 'shop'>('home');
   const [isCorporateModalOpen, setIsCorporateModalOpen] = useState(false);

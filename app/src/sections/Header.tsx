@@ -12,7 +12,7 @@ interface HeaderProps {
   onSearch: (query: string) => void;
   cartCount: number;
   wishlistCount: number;
-  onAccountClick?: (tab?: 'profile' | 'orders' | 'addresses' | 'track' | 'goldcoins') => void;
+  onAccountClick?: (tab?: 'profile' | 'orders' | 'addresses' | 'track') => void;
 }
 
 
@@ -404,16 +404,6 @@ export default function Header({
                           </div>
                           <Sparkles className="absolute top-4 right-4 w-5 h-5 text-gold/40" />
                         </div>
-                          <div 
-                            onClick={() => onAccountClick?.('goldcoins')}
-                            className="mt-4 flex items-center justify-between bg-white/5 rounded-xl p-3 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer group/coins"
-                          >
-                            <div className="flex items-center gap-2">
-                              <div className="w-5 h-5 rounded-full bg-gold/80 flex items-center justify-center text-charcoal text-[10px] font-black italic">SB</div>
-                              <span className="text-[10px] uppercase tracking-widest font-bold opacity-80">View GoldCoins</span>
-                            </div>
-                            <ChevronDown className="w-3 h-3 group-hover/coins:translate-y-0.5 transition-transform" />
-                          </div>
 
                       </div>
 

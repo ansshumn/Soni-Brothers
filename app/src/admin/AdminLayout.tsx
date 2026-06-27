@@ -12,6 +12,7 @@ import Reviews from './pages/Reviews';
 import Analytics from './pages/Analytics';
 import SettingsPage from './pages/Settings';
 import CraftsmanshipManager from './pages/CraftsmanshipManager';
+import GiftingSettingsManager from './pages/GiftingSettingsManager';
 import { PlayCircle } from 'lucide-react';
 
 export default function AdminLayout() {
@@ -22,6 +23,7 @@ export default function AdminLayout() {
         const path = window.location.pathname;
         if (path.includes('/products')) return 'products';
         if (path.includes('/wedding')) return 'wedding';
+        if (path.includes('/gifting-settings')) return 'gifting-settings';
         if (path.includes('/gifting')) return 'gifting';
         if (path.includes('/dailywear')) return 'dailywear';
         if (path.includes('/orders')) return 'orders';
@@ -119,7 +121,8 @@ export default function AdminLayout() {
         { id: 'reviews', label: 'Reviews', icon: Star, path: '/reviews' },
         { id: 'analytics', label: 'Analytics', icon: BarChart3, path: '/analytics' },
         { id: 'settings', label: 'Settings', icon: Settings, path: '/settings' },
-        { id: 'craftsmanship', label: 'Craftsmanship Video', icon: PlayCircle, path: '/craftsmanship' }
+        { id: 'craftsmanship', label: 'Craftsmanship Video', icon: PlayCircle, path: '/craftsmanship' },
+        { id: 'gifting-settings', label: 'Gifting Banners', icon: Gift, path: '/gifting-settings' }
     ];
 
     return (
@@ -204,6 +207,7 @@ export default function AdminLayout() {
                     {activePage === 'analytics' && <Analytics />}
                     {activePage === 'settings' && <SettingsPage />}
                     {activePage === 'craftsmanship' && <CraftsmanshipManager />}
+                    {activePage === 'gifting-settings' && <GiftingSettingsManager />}
                 </div>
             </main>
         </div>
